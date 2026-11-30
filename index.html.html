@@ -1,0 +1,2948 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Academia FGV Nuria — Agente de Estaciones, Jefe/a de Circulación y Valenciano A2</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#0F2942',
+              dark: '#091B2C',
+              light: '#1E3A5F'
+            },
+            fgvred: {
+              DEFAULT: '#D32F2F',
+              dark: '#B71C1C',
+              soft: '#FEF2F2'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-red-100 selection:text-red-900">
+
+  <!-- ==================== CABECERA PRINCIPAL ==================== -->
+  <header class="bg-navy text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Marca y estado -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-fgvred flex items-center justify-center text-2xl shadow-md shrink-0" aria-hidden="true">🚇</div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight">Academia FGV Nuria</span>
+            <span id="header-progress-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-amber-200 border border-amber-200/30">0% Completado</span>
+            <button id="cloud-status-pill" onclick="openCloudModal()" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/30 text-amber-200 border border-amber-300/40 hover:bg-amber-500/45 transition">
+              ⚙️ Configurar Nube
+            </button>
+          </div>
+          <p id="header-sub-info" class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            60 min/día · Tarde-Noche (19:30 - 21:30) · Hoy: 0 / 60 min
+          </p>
+        </div>
+      </div>
+
+      <!-- Botones superiores -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="launchFloatingPomodoro()" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+          <span>⏱️</span><span>Pomodoro Flotante</span>
+        </button>
+        <button onclick="openCloudModal()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+          <span>☁️</span><span>Nube JSONBin</span>
+        </button>
+        <button onclick="openWizardModal()" class="px-3 py-2 rounded-xl bg-fgvred hover:bg-fgvred-dark active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+          <span>⚙️</span><span>Reconfigurar Plan</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sub-barra: Pestañas Escritorio + Selector de Modalidad -->
+    <div class="bg-navy-dark border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <nav class="hidden lg:flex items-center gap-1.5" aria-label="Navegación principal">
+          <button id="dtab-plan" onclick="switchTab('plan')" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition">📅 Plan Semanal</button>
+          <button id="dtab-estudio" onclick="switchTab('estudio')" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition">📚 Estudio y Flashcards</button>
+          <button id="dtab-temario" onclick="switchTab('temario')" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition">🗂️ Temario y PDFs Oficiales</button>
+          <button id="dtab-tests" onclick="switchTab('tests')" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition">🎯 Tests y Simulacros</button>
+          <button id="dtab-meritos" onclick="switchTab('meritos')" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition">🏆 Méritos y Nota</button>
+        </nav>
+
+        <div class="flex items-center gap-2 flex-1 lg:flex-initial justify-end">
+          <label for="quick-mode-sel" class="text-xs font-bold text-slate-400 whitespace-nowrap">Modalidad:</label>
+          <select id="quick-mode-sel" onchange="changeStudyModeQuick(this.value)" class="bg-slate-800 text-white border border-slate-600 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold w-full sm:w-auto max-w-md focus:outline-none focus:border-teal-400">
+            <option value="combinado_comun">🔗 Combinado Inteligente (Común unificado + Específicos)</option>
+            <option value="combinado_completo">🚀 Planificación Completa (Las 2 oposiciones + Val A2)</option>
+            <option value="solo_comunes">🧩 Solo Tronco Común (+ Valenciano A2)</option>
+            <option value="solo_estaciones">🚉 Solo Agente de Estaciones (+ Valenciano A2)</option>
+            <option value="solo_circulacion">🚦 Solo Jefe/a de Circulación (+ Valenciano A2)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== TRIPLE CUENTA ATRÁS Y MODOS INTENSIVOS ==================== -->
+  <section class="bg-white border-b border-slate-200 shadow-sm" aria-label="Cuentas atrás de exámenes">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 grid grid-cols-1 md:grid-cols-3 gap-2.5">
+      
+      <!-- 1. VALENCIANO A2 -->
+      <div class="rounded-xl p-3 bg-teal-50/70 border border-teal-200 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-teal-800">🗣️ Valenciano A2 (JQCV / EOI)</span>
+          <span id="tag-a2-status" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-teal-200 text-teal-700">Independiente FGV</span>
+        </div>
+        <div id="txt-a2-days" class="text-base font-extrabold text-navy-dark">180 días · 30 may 2027</div>
+        <div id="txt-a2-sub" class="text-xs font-semibold text-slate-600">Reparto: 30 min Val A2 + 30 min FGV</div>
+        <div class="flex gap-1.5 mt-1">
+          <button id="btn-int-a2" onclick="toggleIntensiveA2()" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-extrabold border border-slate-300 bg-white text-navy hover:bg-slate-50 transition">🔥 Intensivo A2</button>
+          <button id="btn-pass-a2" onclick="togglePassedA2()" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-extrabold border border-slate-300 bg-white text-navy hover:bg-slate-50 transition">✅ A2 Superado</button>
+        </div>
+      </div>
+
+      <!-- 2. AGENTE DE ESTACIONES -->
+      <div class="rounded-xl p-3 bg-red-50/70 border border-red-200 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-fgvred-dark">🚉 Agente de Estaciones (FGV)</span>
+          <span id="tag-ae-status" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-red-200 text-fgvred">Activa</span>
+        </div>
+        <div id="txt-ae-days" class="text-base font-extrabold text-navy-dark">365 días · 30 nov 2027</div>
+        <div id="txt-ae-sub" class="text-xs font-semibold text-slate-600">Común + Específico Estaciones</div>
+        <div class="flex gap-1.5 mt-1">
+          <button id="btn-prio-ae" onclick="togglePriorityFgv('ae')" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-extrabold border border-slate-300 bg-white text-navy hover:bg-slate-50 transition">🔥 Priorizar Estaciones</button>
+        </div>
+      </div>
+
+      <!-- 3. JEFE/A DE CIRCULACIÓN -->
+      <div class="rounded-xl p-3 bg-indigo-50/70 border border-indigo-200 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-indigo-800">🚦 Jefe/a de Circulación (FGV)</span>
+          <span id="tag-jc-status" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-indigo-200 text-indigo-700">Activa</span>
+        </div>
+        <div id="txt-jc-days" class="text-base font-extrabold text-navy-dark">365 días · 30 nov 2027</div>
+        <div id="txt-jc-sub" class="text-xs font-semibold text-slate-600">Común + Reglamento Orden 3/2022</div>
+        <div class="flex gap-1.5 mt-1">
+          <button id="btn-prio-jc" onclick="togglePriorityFgv('jc')" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-extrabold border border-slate-300 bg-white text-navy hover:bg-slate-50 transition">🔥 Priorizar Circulación</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== ÁREA PRINCIPAL DE CONTENIDO ==================== -->
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-5 pt-4 pb-24 lg:pb-10 flex-1">
+
+    <!-- PESTAÑA 1: PLAN SEMANAL (CON TAREAS PULSABLES -> ABRE FICHA Y PDFs ORIGINALES) -->
+    <section id="panel-plan" class="tab-panel">
+      <div class="bg-gradient-to-br from-navy to-navy-dark text-white rounded-2xl p-4 sm:p-5 mb-4 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg bg-white/15 text-amber-200 mb-2">
+              👆 Toca cualquier bloque del calendario para abrir su ficha, PDFs del BOE/DOGV/UGT y flashcards
+            </span>
+            <h1 id="plan-hero-title" class="text-lg sm:text-xl font-extrabold tracking-tight">Plan Semanal: Combinado Inteligente</h1>
+            <p id="plan-hero-sub" class="text-xs sm:text-sm text-slate-300 mt-1">
+              60 min/día · Tarde-Noche (19:30 - 21:30) · Sin acumulación de atrasos: si un día no puedes estudiar, pulsa «Saltar día».
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="resetWeekStatus()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">🔄 Reiniciar semana</button>
+            <button onclick="openWizardModal()" class="px-3 py-2 rounded-xl bg-fgvred hover:bg-fgvred-dark text-white text-xs font-bold transition">⚙️ Ajustar horario / modalidad</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="weekly-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+    </section>
+
+    <!-- PESTAÑA 2: ESTUDIO Y FLASHCARDS -->
+    <section id="panel-estudio" class="tab-panel hidden">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 mb-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-navy">📚 Estudio, Flashcards y PDFs Originales</h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Cada tema incluye enlaces directos a su <strong>PDF oficial del BOE / DOGV / FGV</strong> y a los recursos/tests del <strong>Curso UGT</strong>.
+            </p>
+          </div>
+          <button onclick="askResetAllLessons()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold transition">
+            🔄 Desvalidar todas (2ª vuelta)
+          </button>
+        </div>
+
+        <!-- Barras de progreso por bloque -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-3.5">
+          <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-2.5">
+            <div class="flex justify-between text-xs font-extrabold text-amber-800 mb-1">
+              <span>🔗 Tronco Común (Ambas plazas)</span>
+              <span id="prog-comun-txt">0 / 5 (0%)</span>
+            </div>
+            <div class="w-full h-2 bg-amber-200/60 rounded-full overflow-hidden">
+              <div id="prog-comun-bar" class="h-full bg-amber-600 rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="bg-teal-50/80 border border-teal-200 rounded-xl p-2.5">
+            <div class="flex justify-between text-xs font-extrabold text-teal-800 mb-1">
+              <span>🗣️ Valenciano A2 Oficial (JQCV/EOI)</span>
+              <span id="prog-a2-txt">0 / 4 (0%)</span>
+            </div>
+            <div class="w-full h-2 bg-teal-200/60 rounded-full overflow-hidden">
+              <div id="prog-a2-bar" class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="bg-red-50/80 border border-red-200 rounded-xl p-2.5">
+            <div class="flex justify-between text-xs font-extrabold text-fgvred-dark mb-1">
+              <span>🚉 Específico Agente Estaciones</span>
+              <span id="prog-ae-txt">0 / 4 (0%)</span>
+            </div>
+            <div class="w-full h-2 bg-red-200/60 rounded-full overflow-hidden">
+              <div id="prog-ae-bar" class="h-full bg-fgvred rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-2.5">
+            <div class="flex justify-between text-xs font-extrabold text-indigo-800 mb-1">
+              <span>🚦 Específico Jefe/a Circulación</span>
+              <span id="prog-jc-txt">0 / 5 (0%)</span>
+            </div>
+            <div class="w-full h-2 bg-indigo-200/60 rounded-full overflow-hidden">
+              <div id="prog-jc-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtros por bloque -->
+        <div id="study-filter-bar" class="flex flex-wrap gap-1.5">
+          <button data-f="active_mode" onclick="setStudyFilter('active_mode')" class="filter-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-navy text-white transition">✨ Activos en mi modalidad</button>
+          <button data-f="COMUN" onclick="setStudyFilter('COMUN')" class="filter-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">🔗 Tronco Común (5)</button>
+          <button data-f="AE" onclick="setStudyFilter('AE')" class="filter-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">🚉 Agente Estaciones (4)</button>
+          <button data-f="JC" onclick="setStudyFilter('JC')" class="filter-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">🚦 Jefe/a Circulación (5)</button>
+          <button data-f="A2" onclick="setStudyFilter('A2')" class="filter-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">🗣️ Valenciano A2 (4)</button>
+          <button data-f="ALL" onclick="setStudyFilter('ALL')" class="filter-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">Ver los 18 temas</button>
+        </div>
+      </div>
+
+      <div id="lessons-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- PESTAÑA 3: TEMARIO Y PDFs OFICIALES -->
+    <section id="panel-temario" class="tab-panel hidden">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 mb-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-navy">🗂️ Biblioteca de PDFs Oficiales (BOE, DOGV, FGV, JQCV y UGT)</h1>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Acceso directo a los PDFs consolidados del BOE, bases oficiales de FGV, planos de las 10 líneas y secciones del campus UGT.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="https://cursosugtfgvvalencia.es/course/view.php?id=16" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+            🎓 Campus UGT Completo ↗
+          </a>
+          <button onclick="downloadMarkdownDossier()" class="px-3.5 py-2 rounded-xl bg-fgvred hover:bg-fgvred-dark text-white text-xs font-bold transition">
+            📥 Descargar Dossier (.md)
+          </button>
+        </div>
+      </div>
+
+      <!-- PDFs Directos BOE y Bases Oficiales FGV -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 mb-4 shadow-sm">
+        <h2 class="text-base font-extrabold text-navy mb-1">📜 Leyes Oficiales en PDF (BOE) y Bases Convocatoria FGV</h2>
+        <p class="text-xs text-slate-500 mb-3">Documentos oficiales públicos listos para abrir o descargar sin necesidad de clave:</p>
+        <div id="boe-pdfs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- Planos Líneas 1 a 10 Metrovalencia (PDFs Directos UGT) -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 mb-4 shadow-sm">
+        <h2 class="text-base font-extrabold text-navy mb-1">🗺️ Planos Oficiales de Líneas Metrovalencia (PDFs Directos UGT)</h2>
+        <p class="text-xs text-slate-500 mb-3">Con tu sesión abierta en UGT, cada botón abre el esquema oficial de paradas de esa línea:</p>
+        <div id="metro-lines-pdfs" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Secciones del Curso UGT -->
+      <h2 class="text-base font-extrabold text-indigo-800 mb-2.5">📚 Secciones y Material Extra del Curso UGT Jefe/a de Circulación</h2>
+      <div id="ugt-sections-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 mb-5"></div>
+
+      <!-- Portales Oficiales FGV, DOGV y Valenciano A2 -->
+      <h2 class="text-base font-extrabold text-teal-800 mb-2.5">🏛️ Portales Oficiales FGV, DOGV y Valenciano A2 (JQCV / EOI / AVL)</h2>
+      <div id="official-links-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- PESTAÑA 4: TESTS Y SIMULACROS -->
+    <section id="panel-tests" class="tab-panel hidden">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 mb-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-navy">🎯 Tests Interactivos, Simulacros y Cuestionarios UGT</h1>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Baremo oficial FGV: <strong>+0,50 acierto / -0,25 fallo / 0 en blanco</strong> (corte en 30/60). Tests Valenciano A2 sin penalización.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="startTimedMixedMock()" class="px-3.5 py-2 rounded-xl bg-navy hover:bg-navy-dark text-white text-xs font-bold transition">⏱️ Simulacro Mixto Cronometrado</button>
+          <button onclick="askResetAllTests()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold transition">🔄 Reiniciar Tests</button>
+        </div>
+      </div>
+
+      <!-- Quiz Runner -->
+      <div id="quiz-runner" class="hidden bg-white border-2 border-navy rounded-2xl p-4 sm:p-5 mb-5 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200">
+          <div>
+            <span id="qr-badge" class="inline-block text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-red-50 text-fgvred border border-red-200">Test Oficial</span>
+            <h2 id="qr-title" class="text-base sm:text-lg font-extrabold text-navy-dark mt-1">Test</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="qr-timer" class="hidden text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-300">⏱ 12:00</span>
+            <span id="qr-counter" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-300">1 / 5</span>
+            <button onclick="closeQuizRunner()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-100 transition">✕ Cerrar</button>
+          </div>
+        </div>
+        <div id="qr-body"></div>
+      </div>
+
+      <!-- Baterías de Test -->
+      <div id="test-decks-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 mb-5"></div>
+
+      <!-- Cuestionarios Directos Moodle UGT -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <h2 class="text-base font-extrabold text-indigo-800 mb-1">⚡ Cuestionarios Oficiales en el Campus UGT (Moodle)</h2>
+        <p class="text-xs text-slate-600 mb-3">Acceso directo a los cuestionarios interactivos del Reglamento de Circulación, Ordena Paradas y Manual de Operación:</p>
+        <div id="ugt-quizzes-links" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 5: MÉRITOS Y NOTA -->
+    <section id="panel-meritos" class="tab-panel hidden">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-200">
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-navy">🏆 Calculadora de Baremo Concurso-Oposición FGV (100 pts)</h1>
+            <p class="text-xs sm:text-sm text-slate-600">
+              60 puntos Fase de Oposición (mínimo 30,00 pts para aprobar) + 40 puntos Fase de Concurso de Méritos.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="syncMeritsWithTestAvg()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-navy transition">✨ Usar mi media de tests FGV</button>
+            <div class="bg-navy text-white px-4 py-2 rounded-xl text-right">
+              <div class="text-[10px] text-slate-300 font-bold uppercase tracking-wider">Nota Final Estimada</div>
+              <div id="merit-total-lbl" class="text-xl font-extrabold text-teal-300">39.00 / 100</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex flex-col gap-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              <div class="flex justify-between text-sm font-extrabold text-navy-dark mb-1.5">
+                <label for="sl-exam">1. Nota Examen Tipo Test (mín. 30,00 pts)</label>
+                <span id="lbl-exam" class="text-fgvred">36.0 / 60 pts</span>
+              </div>
+              <input type="range" id="sl-exam" min="0" max="60" step="0.5" value="36" oninput="recalcMerits()" class="w-full accent-fgvred">
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              <div class="flex justify-between text-sm font-extrabold text-navy-dark mb-1.5">
+                <label for="sl-exp">2. Experiencia previa en FGV o ferrocarril (meses)</label>
+                <span id="lbl-exp" class="text-navy">0 meses (0.0 / 25 pts)</span>
+              </div>
+              <input type="range" id="sl-exp" min="0" max="60" step="1" value="0" oninput="recalcMerits()" class="w-full accent-navy">
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              <label for="sel-val" class="block text-sm font-extrabold text-navy-dark mb-1.5">3. Certificado de Valenciano (A2 es requisito de acceso)</label>
+              <select id="sel-val" onchange="recalcMerits()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-navy-dark">
+                <option value="0" selected>A2 (Requisito obligatorio · 0,00 pts extra)</option>
+                <option value="2">B1 (+2,00 pts)</option>
+                <option value="3.5">B2 (+3,50 pts)</option>
+                <option value="5">C1 (+5,00 pts)</option>
+                <option value="6">C2 (+6,00 pts)</option>
+              </select>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              <div class="flex justify-between text-sm font-extrabold text-navy-dark mb-1.5">
+                <label for="sl-idiomas">4. Idiomas Comunitarios (Inglés, Francés, etc.)</label>
+                <span id="lbl-idiomas" class="text-navy">0.0 / 3 pts</span>
+              </div>
+              <input type="range" id="sl-idiomas" min="0" max="3" step="0.5" value="0" oninput="recalcMerits()" class="w-full accent-navy">
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              <div class="flex justify-between text-sm font-extrabold text-navy-dark mb-1.5">
+                <label for="sl-cursos">5. Cursos Homologados (PRL, Igualdad, Primeros Auxilios)</label>
+                <span id="lbl-cursos" class="text-navy">3.0 / 6 pts</span>
+              </div>
+              <input type="range" id="sl-cursos" min="0" max="6" step="0.5" value="3" oninput="recalcMerits()" class="w-full accent-navy">
+            </div>
+          </div>
+
+          <div id="merit-result-card" class="rounded-2xl p-5 border flex flex-col justify-between bg-teal-50 border-teal-200"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BARRA INFERIOR FIJA EN MÓVIL / TABLET ==================== -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-40 grid grid-cols-5 shadow-lg pb-[env(safe-area-inset-bottom)]" aria-label="Menú inferior móvil">
+    <button id="mtab-plan" onclick="switchTab('plan')" class="py-2 flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-500"><span class="text-lg leading-none">📅</span><span>Semana</span></button>
+    <button id="mtab-estudio" onclick="switchTab('estudio')" class="py-2 flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-500"><span class="text-lg leading-none">📚</span><span>Estudio</span></button>
+    <button id="mtab-temario" onclick="switchTab('temario')" class="py-2 flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-500"><span class="text-lg leading-none">🗂️</span><span>PDFs</span></button>
+    <button id="mtab-tests" onclick="switchTab('tests')" class="py-2 flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-500"><span class="text-lg leading-none">🎯</span><span>Tests</span></button>
+    <button id="mtab-meritos" onclick="switchTab('meritos')" class="py-2 flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-500"><span class="text-lg leading-none">🏆</span><span>Méritos</span></button>
+  </nav>
+
+  <!-- ==================== MODAL: FICHA DE LECCIÓN, FLASHCARDS Y PDFs ORIGINALES ==================== -->
+  <div id="lesson-modal" class="hidden fixed inset-0 bg-navy-dark/75 backdrop-blur-sm z-50 items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white w-full max-w-3xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-navy text-white px-4 py-3.5 flex items-center justify-between gap-3">
+        <div>
+          <span id="lm-sub" class="text-xs font-bold text-amber-200 uppercase tracking-wide">Módulo</span>
+          <h2 id="lm-title" class="text-base sm:text-lg font-extrabold leading-snug">Lección</h2>
+        </div>
+        <button onclick="closeLessonModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div id="lm-body" class="p-4 sm:p-5 overflow-y-auto flex flex-col gap-4"></div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button id="lm-jump-btn" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-navy text-xs font-bold transition">
+          📚 Ver en pestaña Estudio
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeLessonModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold transition">Cerrar</button>
+          <button id="lm-val-btn" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold transition">✓ Validar lección</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NUBE JSONBIN.IO ==================== -->
+  <div id="cloud-modal" class="hidden fixed inset-0 bg-navy-dark/75 backdrop-blur-sm z-50 items-center justify-center p-3">
+    <div class="bg-white w-full max-w-lg max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-navy text-white px-4 py-3.5 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-teal-200 uppercase">Sincronización PC · Tablet · iPhone</span>
+          <h2 class="text-base sm:text-lg font-extrabold">☁️ Nube JSONBin.io</h2>
+        </div>
+        <button onclick="closeCloudModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex flex-col gap-3.5">
+        <p class="text-xs sm:text-sm text-slate-600">
+          Credenciales guardadas localmente en <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">fgv_nuria_cloud_v2</code>. Cada cambio se sube automáticamente a JSONBin.
+        </p>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <label for="inp-bin-id" class="block text-xs font-extrabold text-navy-dark mb-1">1. Bin ID</label>
+          <input type="text" id="inp-bin-id" placeholder="Ej. 67b4f1a2ad19ca34f8091234" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <label for="inp-api-key" class="block text-xs font-extrabold text-navy-dark mb-1">2. API Key (X-Master-Key)</label>
+          <input type="password" id="inp-api-key" placeholder="Ej. $2a$10$..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="testAndPushCloud()" class="py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold transition">☁️ Probar y Sincronizar</button>
+          <button onclick="pullFromCloud(false)" class="py-2.5 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-navy text-xs font-extrabold transition">⬇️ Descargar de nube</button>
+        </div>
+
+        <button onclick="copyMagicLink()" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold transition">
+          📋 Copiar Enlace Mágico para Nuria
+        </button>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <span class="block text-xs font-extrabold text-navy-dark mb-2">Respaldo manual en archivo (.json)</span>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportLocalJSON()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold">💾 Exportar .json</button>
+            <label class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold cursor-pointer">
+              📂 Importar .json
+              <input type="file" accept=".json" class="hidden" onchange="importLocalJSON(event)">
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="closeCloudModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUESTIONARIO INICIAL Y RECONFIGURACIÓN ==================== -->
+  <div id="wizard-modal" class="hidden fixed inset-0 bg-navy-dark/75 backdrop-blur-sm z-50 items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white w-full max-w-3xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-navy text-white px-4 py-3.5 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-amber-200 uppercase">Planificador Personalizado · Nuria</span>
+          <h2 class="text-base sm:text-lg font-extrabold">⚙️ Reconfigurar Plan de Nuria</h2>
+        </div>
+        <button onclick="closeWizardModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex flex-col gap-3.5">
+
+        <!-- A) MODALIDAD -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <label class="block text-sm font-extrabold text-navy-dark mb-2">a) Modalidad de estudio</label>
+          <div id="wiz-modes" class="flex flex-col gap-1.5">
+            <button type="button" data-m="combinado_comun" onclick="setWiz('studyMode','combinado_comun')" class="wiz-chip text-left px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+              🔗 <strong>Combinado Inteligente</strong> (Elementos Comunes unificados + Específicos de Estaciones y Circulación)
+            </button>
+            <button type="button" data-m="combinado_completo" onclick="setWiz('studyMode','combinado_completo')" class="wiz-chip text-left px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+              🚀 <strong>Planificación Completa</strong> (Las 2 oposiciones completas + Valenciano A2)
+            </button>
+            <button type="button" data-m="solo_comunes" onclick="setWiz('studyMode','solo_comunes')" class="wiz-chip text-left px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+              🧩 <strong>Solo Tronco Común (+ Valenciano A2)</strong> — ideal mientras salen fechas oficiales
+            </button>
+            <button type="button" data-m="solo_estaciones" onclick="setWiz('studyMode','solo_estaciones')" class="wiz-chip text-left px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+              🚉 <strong>Solo Agente de Estaciones (+ Valenciano A2)</strong>
+            </button>
+            <button type="button" data-m="solo_circulacion" onclick="setWiz('studyMode','solo_circulacion')" class="wiz-chip text-left px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+              🚦 <strong>Solo Jefe/a de Circulación (+ Valenciano A2)</strong>
+            </button>
+          </div>
+        </div>
+
+        <!-- B) TIEMPO Y FRANJA -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <label class="block text-sm font-extrabold text-navy-dark mb-2">b) Tiempo máximo diario y franja horaria</label>
+          <div id="wiz-mins" class="flex flex-wrap gap-1.5 mb-2">
+            <button type="button" data-v="30" onclick="setWiz('dailyMinutes', 30)" class="wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">30 min</button>
+            <button type="button" data-v="45" onclick="setWiz('dailyMinutes', 45)" class="wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">45 min</button>
+            <button type="button" data-v="60" onclick="setWiz('dailyMinutes', 60)" class="wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">60 min (Por defecto)</button>
+            <button type="button" data-v="90" onclick="setWiz('dailyMinutes', 90)" class="wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">90 min</button>
+          </div>
+          <input type="text" id="wiz-slot" value="Tarde-Noche (19:30 - 21:30)" oninput="setWiz('timeSlot', this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">
+        </div>
+
+        <!-- C) DÍAS SEMANALES -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <label class="block text-sm font-extrabold text-navy-dark mb-2">c) Días de estudio a la semana</label>
+          <div id="wiz-days" class="flex flex-wrap gap-1.5">
+            <button type="button" data-d="1" onclick="toggleWizDay(1)" class="wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">Lunes (L)</button>
+            <button type="button" data-d="2" onclick="toggleWizDay(2)" class="wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">Martes (M)</button>
+            <button type="button" data-d="3" onclick="toggleWizDay(3)" class="wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">Miércoles (X)</button>
+            <button type="button" data-d="4" onclick="toggleWizDay(4)" class="wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">Jueves (J)</button>
+            <button type="button" data-d="5" onclick="toggleWizDay(5)" class="wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">Viernes (V)</button>
+            <button type="button" data-d="6" onclick="toggleWizDay(6)" class="wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">Sábado (S)</button>
+            <button type="button" data-d="0" onclick="toggleWizDay(0)" class="wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">Domingo (D)</button>
+          </div>
+        </div>
+
+        <!-- D) VALENCIANO A2 -->
+        <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3.5">
+          <label class="block text-sm font-extrabold text-teal-900 mb-2">d) Situación actual de Valenciano A2 (JQCV / EOI)</label>
+          <div id="wiz-a2-lvl" class="flex flex-wrap gap-1.5">
+            <button type="button" data-v="cero" onclick="setWiz('a2Level','cero')" class="wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">Desde cero</button>
+            <button type="button" data-v="base" onclick="setWiz('a2Level','base')" class="wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">Base oral/comprensión</button>
+            <button type="button" data-v="repaso" onclick="setWiz('a2Level','repaso')" class="wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">Repaso examen JQCV/EOI</button>
+            <button type="button" data-v="aprobado" onclick="setWiz('a2Level','aprobado')" class="wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">✅ Ya tengo el A2 aprobado</button>
+          </div>
+        </div>
+
+        <!-- E) FECHAS -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col gap-2.5">
+          <label class="block text-sm font-extrabold text-navy-dark">e) Fechas objetivo de los 3 exámenes</label>
+
+          <div class="bg-teal-50 border border-teal-200 rounded-xl p-2.5">
+            <div class="text-xs font-extrabold text-teal-800 mb-1.5">🗣️ Examen Valenciano A2</div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="setWizMonths('a2', 6)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">+6 meses</button>
+              <button type="button" onclick="setWizMonths('a2', 12)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">+1 año</button>
+              <button type="button" onclick="setWizMonths('a2', 18)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">+1 año y medio</button>
+              <input type="date" id="wiz-a2-date" onchange="setWiz('a2Date', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold">
+            </div>
+          </div>
+
+          <div class="bg-red-50 border border-red-200 rounded-xl p-2.5">
+            <div class="text-xs font-extrabold text-fgvred-dark mb-1.5">🚉 Examen Agente de Estaciones (FGV)</div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="setWizMonths('ae', 6)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">+6 meses</button>
+              <button type="button" onclick="setWizMonths('ae', 12)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">+1 año</button>
+              <button type="button" onclick="setWizMonths('ae', 18)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">+1 año y medio</button>
+              <input type="date" id="wiz-ae-date" onchange="setWiz('aeDate', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold">
+            </div>
+          </div>
+
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5">
+            <div class="text-xs font-extrabold text-indigo-800 mb-1.5">🚦 Examen Jefe/a de Circulación (FGV)</div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="setWizMonths('jc', 6)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">+6 meses</button>
+              <button type="button" onclick="setWizMonths('jc', 12)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">+1 año</button>
+              <button type="button" onclick="setWizMonths('jc', 18)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">+1 año y medio</button>
+              <input type="date" id="wiz-jc-date" onchange="setWiz('jcDate', this.value)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold">
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeWizardModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">Cancelar</button>
+        <button onclick="applyWizardChanges()" class="px-4 py-2 rounded-xl bg-fgvred hover:bg-fgvred-dark text-white text-xs sm:text-sm font-extrabold">💾 Guardar y Recalcular Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMACIÓN ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 bg-navy-dark/75 backdrop-blur-sm z-50 items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+      <div class="bg-navy text-white px-4 py-3 flex items-center justify-between">
+        <h2 id="cm-title" class="text-base font-extrabold">Confirmar acción</h2>
+        <button onclick="closeConfirmModal()" class="w-8 h-8 rounded-lg bg-white/15 text-white font-bold">✕</button>
+      </div>
+      <div class="p-4">
+        <p id="cm-text" class="text-sm text-slate-700"></p>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">Cancelar</button>
+        <button id="cm-yes" class="px-4 py-2 rounded-xl bg-fgvred text-white text-xs font-extrabold">Sí, continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== POMODORO FLOTANTE ARRASTRABLE ==================== -->
+  <aside id="pomo-widget" class="hidden fixed bottom-20 lg:bottom-6 right-4 w-72 bg-navy-dark text-white rounded-2xl border-2 border-teal-400 shadow-2xl z-50 overflow-hidden" aria-label="Reloj Pomodoro Flotante">
+    <div id="pomo-drag" class="bg-navy px-3.5 py-2 flex items-center justify-between cursor-move select-none border-b border-white/15">
+      <span class="text-xs font-extrabold">⏱️ Pomodoro Nuria</span>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleMinimizePomo()" class="text-slate-300 hover:text-white font-extrabold px-1" title="Minimizar">—</button>
+        <button onclick="closeFloatingPomodoro()" class="text-slate-300 hover:text-white font-extrabold px-1" title="Cerrar">✕</button>
+      </div>
+    </div>
+    <div id="pomo-body" class="p-3.5 flex flex-col items-center gap-2 text-center">
+      <div class="flex gap-1.5 flex-wrap justify-center">
+        <button id="pm-25" onclick="setPomoPreset(25,5)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-fgvred text-white">25 / 5m</button>
+        <button id="pm-15" onclick="setPomoPreset(15,3)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 text-white">15 / 3m</button>
+        <button id="pm-rest" onclick="switchPomoPhase('REST')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 text-white">☕ Descanso</button>
+      </div>
+      <div id="pm-phase-lbl" class="text-xs font-bold text-teal-300">Bloque de Estudio (25 min)</div>
+      <div id="pm-clock" class="text-4xl font-extrabold tabular-nums tracking-tight">25:00</div>
+      <div id="pm-today-lbl" class="text-xs text-slate-300">Hoy: 0 / 60 min</div>
+      <div class="flex gap-2 w-full mt-1">
+        <button id="pm-start-btn" onclick="togglePomoRun()" class="flex-1 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold transition">▶ Iniciar</button>
+        <button onclick="resetPomoClock()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition">↺</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TOASTS -->
+  <div id="toast-box" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. PERSISTENCIA NUBE JSONBIN.IO (CLAVE EXACTA 'fgv_nuria_cloud_v2')
+    // =========================================================================
+    const CLOUD_CREDS_KEY = "fgv_nuria_cloud_v2";
+    const LOCAL_STATE_KEY = "fgv_nuria_dashboard_state_v4";
+    const UGT_BASE = "https://cursosugtfgvvalencia.es";
+
+    let cloudCreds = { binId: "", apiKey: "" };
+    let cloudDebounce = null;
+
+    function initCloudCredsFromStorageOrUrl() {
+      try {
+        const saved = localStorage.getItem(CLOUD_CREDS_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.binId) cloudCreds.binId = parsed.binId;
+          if (parsed && parsed.apiKey) cloudCreds.apiKey = parsed.apiKey;
+        }
+      } catch (e) {}
+
+      let found = false;
+      const searchParams = new URLSearchParams(window.location.search);
+      const hashParams = new URLSearchParams(window.location.hash ? window.location.hash.substring(1) : "");
+
+      const b = searchParams.get("bin") || hashParams.get("bin");
+      const k = searchParams.get("key") || hashParams.get("key");
+
+      if (b && k) {
+        cloudCreds.binId = b.trim();
+        cloudCreds.apiKey = k.trim();
+        localStorage.setItem(CLOUD_CREDS_KEY, JSON.stringify(cloudCreds));
+        const cleanUrl = window.location.origin + window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+        found = true;
+      }
+      return found;
+    }
+
+    function setCloudPill(ok, text) {
+      const el = document.getElementById("cloud-status-pill");
+      if (!el) return;
+      el.textContent = text;
+      if (ok) {
+        el.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-500/35 text-teal-200 border border-teal-300/45 hover:bg-teal-500/45 transition";
+      } else {
+        el.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/30 text-amber-200 border border-amber-300/40 hover:bg-amber-500/45 transition";
+      }
+    }
+
+    async function pullFromCloud(silent = true) {
+      if (!cloudCreds.binId || !cloudCreds.apiKey) {
+        setCloudPill(false, "⚙️ Configurar Nube");
+        return false;
+      }
+      setCloudPill(false, "⏳ Sincronizando...");
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${cloudCreds.binId}/latest`, {
+          method: "GET",
+          headers: {
+            "X-Master-Key": cloudCreds.apiKey,
+            "Content-Type": "application/json"
+          }
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const remote = data && data.record ? data.record : null;
+
+        if (remote && typeof remote === "object" && Array.isArray(remote.validatedLessons)) {
+          const rTs = remote.updatedAt || 0;
+          const lTs = state.updatedAt || 0;
+          if (rTs > lTs) {
+            state = { ...state, ...remote, initialized: true };
+            ensureTodayReset();
+            localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(state));
+            recalculateAll();
+            if (!silent) showToast("⬇️ Progreso descargado desde JSONBin.");
+          } else if (lTs > rTs) {
+            await pushToCloudNow();
+          }
+        } else if (state.initialized) {
+          await pushToCloudNow();
+        }
+        setCloudPill(true, "☁️ Sincronizado");
+        return true;
+      } catch (err) {
+        console.error("JSONBin GET error:", err);
+        setCloudPill(false, "⚠️ Error nube");
+        if (!silent) showToast("⚠️ No se pudo conectar con JSONBin. Revisa Bin ID y API Key.");
+        return false;
+      }
+    }
+
+    async function pushToCloudNow() {
+      if (!cloudCreds.binId || !cloudCreds.apiKey) {
+        setCloudPill(false, "⚙️ Configurar Nube");
+        return false;
+      }
+      setCloudPill(false, "⏳ Guardando...");
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${cloudCreds.binId}`, {
+          method: "PUT",
+          headers: {
+            "X-Master-Key": cloudCreds.apiKey,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        setCloudPill(true, "☁️ Sincronizado");
+        return true;
+      } catch (err) {
+        console.error("JSONBin PUT error:", err);
+        setCloudPill(false, "⚠️ Error al guardar");
+        return false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!cloudCreds.binId || !cloudCreds.apiKey) return;
+      setCloudPill(false, "⏳ Guardando...");
+      clearTimeout(cloudDebounce);
+      cloudDebounce = setTimeout(() => {
+        pushToCloudNow();
+      }, 1200);
+    }
+
+    // =========================================================================
+    // 2. LAS 18 LECCIONES CON RECURSOS ORIGINALES CATEGORIZADOS
+    // =========================================================================
+    // Tipos de recurso: 'BOE PDF', 'BOE Web', 'DOGV', 'FGV Oficial', 'Curso UGT PDF', 'Test UGT', 'Vídeo UGT', 'JQCV / AVL'
+
+    const LESSONS = [
+      // --- TRONCO COMÚN (5 LECCIONES VÁLIDAS PARA AMBAS OPOSICIONES) ---
+      {
+        id: "C1", track: "COMUN", code: "Tema 1G",
+        title: "Ley Orgánica 3/2007 de Igualdad Efectiva de Mujeres y Hombres",
+        summary: "Título I (Principio de igualdad y tutela contra discriminación) y Título IV Caps. II, III y IV (Planes de Igualdad en empresas de 50+ trabajadores y REGCON).",
+        bullets: [
+          "<strong>Discriminación directa e indirecta (Art. 6):</strong> Trato menos favorable por razón de sexo o disposición neutra que perjudica desproporcionadamente a un sexo sin justificación.",
+          "<strong>Indemnidad frente a represalias (Art. 9):</strong> Cualquier trato adverso tras reclamar por discriminación es nulo de pleno derecho.",
+          "<strong>Carga de la prueba (Art. 13):</strong> Corresponde al demandado probar ausencia de discriminación, EXCEPTO en los procesos penales.",
+          "<strong>Planes de Igualdad (Art. 45):</strong> Obligatorios desde <strong>50 o más personas trabajadoras</strong>; registro obligatorio en el REGCON."
+        ],
+        tip: "Pregunta fija de examen en UGT: La inversión de la carga de la prueba NO rige en los procesos penales.",
+        cards: [
+          { q: "¿En qué procesos judiciales NO se aplica la inversión de la carga de la prueba (Art. 13 LO 3/2007)?", a: "En los procesos penales." },
+          { q: "¿A partir de cuántos trabajadores es obligatorio un Plan de Igualdad y dónde se inscribe?", a: "50 o más personas trabajadoras; se inscribe en el REGCON." }
+        ],
+        resources: [
+          { type: "BOE PDF", label: "PDF Oficial BOE Consolidado LO 3/2007", url: "https://www.boe.es/buscar/pdf/2007/BOE-A-2007-6115-consolidado.pdf" },
+          { type: "BOE Web", label: "Ley Orgánica 3/2007 (Texto Web BOE)", url: "https://www.boe.es/buscar/act.php?id=BOE-A-2007-6115" },
+          { type: "Curso UGT PDF", label: "Apuntes UGT Título I", url: `${UGT_BASE}/mod/resource/view.php?id=958` },
+          { type: "Curso UGT PDF", label: "Apuntes UGT Título IV", url: `${UGT_BASE}/mod/resource/view.php?id=960` },
+          { type: "Test UGT", label: "Test Título I (Moodle)", url: `${UGT_BASE}/mod/quiz/view.php?id=959` },
+          { type: "Test UGT", label: "Test Título IV (Moodle)", url: `${UGT_BASE}/mod/quiz/view.php?id=961` },
+          { type: "Vídeo UGT", label: "Vídeo Resumen T.I", url: `${UGT_BASE}/mod/resource/view.php?id=1139` },
+          { type: "Vídeo UGT", label: "Vídeo Resumen T.IV", url: `${UGT_BASE}/mod/resource/view.php?id=1140` }
+        ]
+      },
+      {
+        id: "C2", track: "COMUN", code: "Tema 2G",
+        title: "Ley 31/1995 de Prevención de Riesgos Laborales (Caps. I, III y V)",
+        summary: "Objeto y definiciones (Cap. I), derechos y obligaciones preventivas y EPIs (Cap. III), y consulta y participación / Comité de Seguridad y Salud (Cap. V).",
+        bullets: [
+          "<strong>Principios preventivos (Art. 15):</strong> 1º Evitar riesgos; 2º Evaluar los inevitables; 3º Combatir en origen; 4º Anteponer protección colectiva a individual.",
+          "<strong>Coste cero (Art. 14.5):</strong> El coste de las medidas de seguridad y salud nunca recaerá sobre los trabajadores.",
+          "<strong>Riesgo grave e inminente (Art. 21):</strong> Derecho a interrumpir la actividad y abandonar el puesto sin sufrir perjuicio.",
+          "<strong>Comité de Seguridad y Salud (Art. 38):</strong> Paritario en empresas de 50+ trabajadores; reunión ordinaria <strong>trimestral</strong>."
+        ],
+        tip: "Recuerda el orden del Art. 15: 1º Evitar riesgos | Protección COLECTIVA antes que INDIVIDUAL.",
+        cards: [
+          { q: "¿Cuál es el primer principio de la acción preventiva según el Art. 15 de la Ley 31/1995?", a: "Evitar los riesgos." },
+          { q: "¿Cada cuánto se reúne ordinariamente el Comité de Seguridad y Salud (Cap. V)?", a: "Trimestralmente." }
+        ],
+        resources: [
+          { type: "BOE PDF", label: "PDF Oficial BOE Consolidado Ley 31/1995", url: "https://www.boe.es/buscar/pdf/1995/BOE-A-1995-24292-consolidado.pdf" },
+          { type: "BOE Web", label: "Ley 31/1995 PRL (Texto Web BOE)", url: "https://www.boe.es/buscar/act.php?id=BOE-A-1995-24292" },
+          { type: "Curso UGT PDF", label: "UGT Capítulo I", url: `${UGT_BASE}/mod/resource/view.php?id=964` },
+          { type: "Curso UGT PDF", label: "UGT Capítulo III", url: `${UGT_BASE}/mod/resource/view.php?id=966` },
+          { type: "Curso UGT PDF", label: "UGT Capítulo V", url: `${UGT_BASE}/mod/resource/view.php?id=970` },
+          { type: "Test UGT", label: "Test Cap. I", url: `${UGT_BASE}/mod/quiz/view.php?id=965` },
+          { type: "Test UGT", label: "Test Cap. III", url: `${UGT_BASE}/mod/quiz/view.php?id=967` },
+          { type: "Test UGT", label: "Test Cap. V", url: `${UGT_BASE}/mod/quiz/view.php?id=971` },
+          { type: "Vídeo UGT", label: "Vídeo Resumen Cap. III", url: `${UGT_BASE}/mod/resource/view.php?id=1142` }
+        ]
+      },
+      {
+        id: "C3", track: "COMUN", code: "Tema 3G",
+        title: "Ley 4/2023 Igualdad Trans y Derechos LGTBI (T. Preliminar y T. I)",
+        summary: "Objeto, ámbito de aplicación, definiciones clave (Arts. 1 a 3) y políticas públicas de promoción de igualdad LGTBI y ámbito laboral (Arts. 4 a 15).",
+        bullets: [
+          "<strong>Objeto (Art. 1):</strong> Garantizar y promover el derecho a la igualdad real y efectiva de las personas lesbianas, gais, trans, bisexuales e intersexuales.",
+          "<strong>Definiciones Art. 3:</strong> Discriminación directa, indirecta, por asociación, por error, acoso discriminatorio y LGTBIfobia.",
+          "<strong>Ámbito laboral (Arts. 14 y 15):</strong> Medidas planificadas y protocolos frente al acoso en empresas de más de 50 personas trabajadoras.",
+          "<strong>Deber de protección:</strong> Actuación frente a conductas discriminatorias en servicios públicos y transporte."
+        ],
+        tip: "En el campus UGT tienes tests divididos por artículos (1-2, 3, 4-7, 8-9, 11-13, 14-15): hazlos tras leer los dos PDFs.",
+        cards: [
+          { q: "¿Qué diferencia la discriminación 'por asociación' de la discriminación 'por error' en el Art. 3 de la Ley 4/2023?", a: "Por asociación: por relación con una persona LGTBI. Por error: basada en una apreciación incorrecta de su orientación o identidad." },
+          { q: "¿Qué artículos de la Ley 4/2023 regulan las medidas de igualdad en el ámbito laboral?", a: "Los artículos 14 y 15." }
+        ],
+        resources: [
+          { type: "BOE PDF", label: "PDF Oficial BOE Consolidado Ley 4/2023", url: "https://www.boe.es/buscar/pdf/2023/BOE-A-2023-5366-consolidado.pdf" },
+          { type: "BOE Web", label: "Ley 4/2023 LGTBI (Texto Web BOE)", url: "https://www.boe.es/buscar/act.php?id=BOE-A-2023-5366" },
+          { type: "Curso UGT PDF", label: "UGT Título Preliminar", url: `${UGT_BASE}/mod/resource/view.php?id=1365` },
+          { type: "Curso UGT PDF", label: "UGT Título I", url: `${UGT_BASE}/mod/resource/view.php?id=1366` },
+          { type: "Test UGT", label: "Test Arts. 1-2", url: `${UGT_BASE}/mod/quiz/view.php?id=1367` },
+          { type: "Test UGT", label: "Test Art. 3", url: `${UGT_BASE}/mod/quiz/view.php?id=1368` },
+          { type: "Test UGT", label: "Test Arts. 14-15", url: `${UGT_BASE}/mod/quiz/view.php?id=1372` }
+        ]
+      },
+      {
+        id: "C4", track: "COMUN", code: "Tema 1E (Base)",
+        title: "Ley 7/2018 de Seguridad Ferroviaria CV (T. I, T. III y Disp. Adic. 3ª y 5ª)",
+        summary: "Disposiciones generales, seguridad en la circulación ferroviaria, condición de agente de autoridad, infracciones y sanciones en FGV.",
+        bullets: [
+          "<strong>Agente de la autoridad:</strong> El personal de FGV en funciones de inspección y vigilancia tiene condición de agente de autoridad y sus actas gozan de presunción de veracidad.",
+          "<strong>Título III (Seguridad operacional):</strong> Habilitaciones del personal ferroviario, mantenimiento de infraestructura y material rodante.",
+          "<strong>Infracciones y sanciones:</strong> Leves (viajar sin billete), Graves (accionar alarma sin motivo, entrar en zona restringida) y Muy Graves (poner en riesgo grave la circulación).",
+          "<strong>Disposiciones Adicionales 3ª y 5ª:</strong> Régimen específico aplicable a la red autonómica de FGV y adaptación normativa."
+        ],
+        tip: "Accionar sin causa justificada la alarma de un tren = Infracción GRAVE | Arrojar objetos a la vía poniendo en riesgo la circulación = MUY GRAVE.",
+        cards: [
+          { q: "¿Qué condición legal tiene el personal de FGV en funciones de inspección y vigilancia (Ley 7/2018)?", a: "Agente de la autoridad (con presunción de veracidad en sus actas)." },
+          { q: "¿Qué títulos y disposiciones de la Ley 7/2018 entran en el temario específico de UGT?", a: "Título I, Título III y Disposiciones Adicionales 3ª y 5ª." }
+        ],
+        resources: [
+          { type: "BOE PDF", label: "PDF Oficial BOE Consolidado Ley 7/2018", url: "https://www.boe.es/buscar/pdf/2018/BOE-A-2018-5349-consolidado.pdf" },
+          { type: "BOE Web", label: "Ley 7/2018 Seguridad Ferroviaria (BOE)", url: "https://www.boe.es/buscar/act.php?id=BOE-A-2018-5349" },
+          { type: "Curso UGT PDF", label: "Carpeta Modificación Ley", url: `${UGT_BASE}/mod/folder/view.php?id=1172` },
+          { type: "Curso UGT PDF", label: "UGT Título I", url: `${UGT_BASE}/mod/resource/view.php?id=974` },
+          { type: "Curso UGT PDF", label: "UGT Título III", url: `${UGT_BASE}/mod/resource/view.php?id=976` },
+          { type: "Curso UGT PDF", label: "UGT Disp. Adic. 3ª y 5ª", url: `${UGT_BASE}/mod/resource/view.php?id=978` },
+          { type: "Test UGT", label: "Test Título I", url: `${UGT_BASE}/mod/quiz/view.php?id=975` },
+          { type: "Test UGT", label: "Test Título III", url: `${UGT_BASE}/mod/quiz/view.php?id=977` }
+        ]
+      },
+      {
+        id: "C5", track: "COMUN", code: "Tema 2E (Base)",
+        title: "Red y Planos Zonales FGV: Metrovalencia (L1-L10) y TRAM d'Alacant",
+        summary: "Dominio completo de líneas, cabeceras, correspondencias, zonas tarifarias y orden de paradas de Metrovalencia y TRAM d'Alacant.",
+        bullets: [
+          "<strong>Metrovalencia Metro (L1, L2, L3, L5, L7, L9):</strong> L3 y L5 llegan al Aeropuerto; L1 (Bétera-Castelló) y L2 (Llíria-Torrent Avinguda) cruzan el eje norte-sur.",
+          "<strong>Metrovalencia Tranvía (L4, L6, L8, L10):</strong> Circulación tranviaria en superficie; L10 conecta Alacant con Natzaret.",
+          "<strong>Nodos clave:</strong> Xàtiva, Colón, Àngel Guimerà, Alameda, Bailén, Empalme y Torrent Avinguda.",
+          "<strong>TRAM d'Alacant (L1, L2, L3, L4, L5, L9):</strong> Conecta Luceros/Alicante con Campello, Benidorm (L1) y Dénia (L9)."
+        ],
+        tip: "Usa los planos mudos y los juegos 'Ordena las paradas' de UGT: caen preguntas directas sobre orden de estaciones.",
+        cards: [
+          { q: "¿Cuáles son las 4 líneas tranviarias de Metrovalencia y cuáles llegan al Aeropuerto?", a: "Tranvía: L4, L6, L8 y L10. Al Aeropuerto: L3 y L5." },
+          { q: "¿Qué líneas componen la red del TRAM d'Alacant en el temario de FGV?", a: "Líneas 1, 2, 3, 4, 5 y 9." }
+        ],
+        resources: [
+          { type: "FGV Oficial", label: "Planos y Tarifas Oficiales Metrovalencia", url: "https://www.metrovalencia.es/es/titulos-y-tarifas/" },
+          { type: "Curso UGT PDF", label: "Plano Zonal Metrovalencia (UGT)", url: `${UGT_BASE}/mod/resource/view.php?id=1001` },
+          { type: "Curso UGT PDF", label: "Plano Zonal Vacío Metro (UGT)", url: `${UGT_BASE}/mod/resource/view.php?id=1004` },
+          { type: "Test UGT", label: "Test Plano Zonal Metro", url: `${UGT_BASE}/mod/quiz/view.php?id=1002` },
+          { type: "Curso UGT PDF", label: "Plano Zonal TRAM Alacant (UGT)", url: `${UGT_BASE}/mod/resource/view.php?id=981` },
+          { type: "Test UGT", label: "Test Plano Zonal TRAM", url: `${UGT_BASE}/mod/quiz/view.php?id=983` }
+        ]
+      },
+
+      // --- ESPECÍFICO JEFE/A DE CIRCULACIÓN (5 LECCIONES · CURSO UGT ID=16) ---
+      {
+        id: "JC1", track: "JC", code: "Tema 3E · Parte 1",
+        title: "Reglamento de Circulación (Orden 3/2022): T. I Preliminar y T. II Señales",
+        summary: "Objeto, ámbito, definiciones, abreviaturas/acrónimos oficiales (Título I) y clasificación y significado de todas las señales (Título II).",
+        bullets: [
+          "<strong>Título I (Disposición Preliminar):</strong> Definiciones fundamentales (estación, apeadero, plena vía, cantón, bloqueo, maniobra, tren, marcha a la vista).",
+          "<strong>Abreviaturas y Acrónimos:</strong> PM (Puesto de Mando), CTC (Control de Tráfico Centralizado), ATP, ATO, BAU, BAD, BLAU, BLAD, PRS, BOI.",
+          "<strong>Título II (Señales):</strong> Clasificación en fijas (fundamentales, indicadoras, de limitación de velocidad), portátiles y de los trenes.",
+          "<strong>Aspectos luminosos clave:</strong> Vía libre (verde), Anuncio de parada (amarillo), Parada (rojo), Rebases autorizados y señales de marcha de maniobras."
+        ],
+        tip: "En el curso UGT este bloque es el corazón del examen de Circulación: repasa primero el documento de Abreviaturas.",
+        cards: [
+          { q: "¿Qué significa la 'Marcha a la Vista' según el Reglamento de Circulación FGV?", a: "Obligación de avanzar con precaución regulando la velocidad para poder detenerse ante cualquier obstáculo o señal visible." },
+          { q: "¿Cómo se clasifican las señales fijas en el Título II del Reglamento de Circulación?", a: "En señales fijas fundamentales, señales fijas indicadoras y señales fijas de limitación de velocidad." }
+        ],
+        resources: [
+          { type: "DOGV", label: "DOGV Oficial (Orden 3/2022 Circulación)", url: "https://dogv.gva.es/" },
+          { type: "Curso UGT PDF", label: "Índice Reglamento UGT", url: `${UGT_BASE}/mod/resource/view.php?id=1036` },
+          { type: "Curso UGT PDF", label: "Abreviaturas y Acrónimos UGT", url: `${UGT_BASE}/mod/resource/view.php?id=1037` },
+          { type: "Curso UGT PDF", label: "UGT Título I Preliminar", url: `${UGT_BASE}/mod/resource/view.php?id=1038` },
+          { type: "Curso UGT PDF", label: "UGT Título II Señales", url: `${UGT_BASE}/mod/resource/view.php?id=1048` },
+          { type: "Test UGT", label: "Test Cap. I.01", url: `${UGT_BASE}/mod/quiz/view.php?id=1039` },
+          { type: "Test UGT", label: "Test Señales Cap. II.01", url: `${UGT_BASE}/mod/quiz/view.php?id=1049` },
+          { type: "Vídeo UGT", label: "Vídeo Resumen T.II Señales", url: `${UGT_BASE}/mod/resource/view.php?id=1149` }
+        ]
+      },
+      {
+        id: "JC2", track: "JC", code: "Tema 3E · Parte 2",
+        title: "Reglamento de Circulación: T. III Circulación y T. IV Bloqueos (BAU/BAD)",
+        summary: "Composición y frenado de trenes, expedición y recepción en estaciones (T. III) y sistemas de bloqueo BAU, BAD y PRS en ERT sin BA (T. IV).",
+        bullets: [
+          "<strong>Título III (Circulación):</strong> Expedición, recepción y paso de trenes por estaciones; maniobras y pruebas de frenado.",
+          "<strong>Título IV (Bloqueos):</strong> Principio del cantón de bloqueo (un solo tren por cantón en condiciones normales).",
+          "<strong>BAU vs BAD:</strong> Bloqueo Automático en Vía Única (BAU) y Bloqueo Automático en Vía Doble (BAD).",
+          "<strong>PRS en ERT sin BA:</strong> Procedimientos de Regulación y Seguridad en Explotación en Régimen Tranviario sin Bloqueo Automático."
+        ],
+        tip: "Mira los dos vídeos cortos de UGT sobre Cantón de Bloqueo y Cantón BAU/BAD antes de hacer los tests del Capítulo IV.",
+        cards: [
+          { q: "¿Cuál es la finalidad esencial de todo sistema de bloqueo ferroviario (Título IV)?", a: "Garantizar que dos trenes no coincidan simultáneamente en el mismo cantón de bloqueo." },
+          { q: "¿Qué significan las siglas BAU, BAD y PRS?", a: "BAU: Bloqueo Automático en Vía Única | BAD: Bloqueo Automático en Vía Doble | PRS: Procedimientos de Regulación y Seguridad." }
+        ],
+        resources: [
+          { type: "Curso UGT PDF", label: "UGT Título III Circulación", url: `${UGT_BASE}/mod/resource/view.php?id=1059` },
+          { type: "Curso UGT PDF", label: "UGT Título IV Bloqueos", url: `${UGT_BASE}/mod/resource/view.php?id=1070` },
+          { type: "Test UGT", label: "Test Cap. III.01", url: `${UGT_BASE}/mod/quiz/view.php?id=1060` },
+          { type: "Test UGT", label: "Test Cap. IV.01", url: `${UGT_BASE}/mod/quiz/view.php?id=1071` },
+          { type: "Vídeo UGT", label: "Vídeo Resumen T.III", url: `${UGT_BASE}/mod/resource/view.php?id=1151` },
+          { type: "Vídeo UGT", label: "Vídeo Resumen T.IV", url: `${UGT_BASE}/mod/resource/view.php?id=1150` }
+        ]
+      },
+      {
+        id: "JC3", track: "JC", code: "Tema 3E · Parte 3",
+        title: "Reglamento de Circulación: T. V Trabajos, T. VI Averías/Accidentes y Anexos",
+        summary: "Protección de trabajos en vía y trenes de trabajos (T. V), actuación ante averías de señales, incidentes y accidentes (T. VI) y Anexos.",
+        bullets: [
+          "<strong>Título V (Trabajos y Trenes de Trabajos):</strong> Intervalos de liberación por tiempo, corte de tensión en catenaria y protección de tajos en vía.",
+          "<strong>Título VI (Averías, Incidentes y Accidentes):</strong> Rebase autorizado de señales en parada, circulación a contravía, fraccionamiento de tren y socorro.",
+          "<strong>Anexos del Reglamento:</strong> Modelos oficiales de telefonemas, boletines de órdenes e instrucciones (BOI) y cuadros técnicos.",
+          "<strong>Prioridad absoluta:</strong> En caso de anormalidad o fallo de instalaciones, prevalece siempre la seguridad y la orden escrita/telefonema registrado del PM."
+        ],
+        tip: "Domina los telefonemas de rebase autorizado y los supuestos del Título VI: son preguntas muy habituales en examen.",
+        cards: [
+          { q: "¿Qué ocurre cuando un tren queda inmovilizado en plena vía y solicita socorro (Título VI)?", a: "Se protege el tren y la circulación del tren de socorro se realiza bajo autorización expresa del Puesto de Mando mediante telefonema." },
+          { q: "¿Qué regulan el Título V y los Anexos del Reglamento de Circulación?", a: "El Título V regula los trabajos y trenes de trabajos; los Anexos recogen los modelos de telefonemas y documentación reglamentaria." }
+        ],
+        resources: [
+          { type: "Curso UGT PDF", label: "UGT Título V Trabajos", url: `${UGT_BASE}/mod/resource/view.php?id=1077` },
+          { type: "Curso UGT PDF", label: "UGT Título VI Averías", url: `${UGT_BASE}/mod/resource/view.php?id=1083` },
+          { type: "Curso UGT PDF", label: "UGT Anexos Reglamento", url: `${UGT_BASE}/mod/resource/view.php?id=1092` },
+          { type: "Test UGT", label: "Test Cap. V.01", url: `${UGT_BASE}/mod/quiz/view.php?id=1078` },
+          { type: "Test UGT", label: "Test Cap. VI.01", url: `${UGT_BASE}/mod/quiz/view.php?id=1084` },
+          { type: "Test UGT", label: "Test Anexos", url: `${UGT_BASE}/mod/quiz/view.php?id=1093` },
+          { type: "Vídeo UGT", label: "Vídeo Resumen T.VI", url: `${UGT_BASE}/mod/resource/view.php?id=1144` }
+        ]
+      },
+      {
+        id: "JC4", track: "JC", code: "Material Extra UGT",
+        title: "Infraestructura de Vía y Documentos Operativos (Desvío, Bretelle, BOI, Consigna)",
+        summary: "Fichas prácticas de clases presenciales UGT: aparatos de vía (desvío, bretelle, travesía, talonar) y documentos reglamentarios.",
+        bullets: [
+          "<strong>Aparatos de vía:</strong> Desvío (bifurcación de una vía en dos), Bretelle (enlace en X entre dos vías paralelas), Travesía (cruce a nivel de dos vías).",
+          "<strong>Talonar una aguja:</strong> Paso de las ruedas por un desvío tomado de talón estando orientado para la otra vía (prohibido en agujas no talonables).",
+          "<strong>Documentos operativos:</strong> BOI (Boletín de Órdenes e Informaciones), Consigna, Orden de Servicio y Aviso.",
+          "<strong>Incidencias graves:</strong> Tren India (tren detenido/incidencia en plena vía), Límites de Estación y Partes de Colisión y Arrollamiento."
+        ],
+        tip: "Estas 13 fichas cortas de 'Material Extra Clases' de UGT aclaran conceptos visuales que suelen caer como pregunta trampa.",
+        cards: [
+          { q: "¿Qué es una 'bretelle' en la infraestructura ferroviaria?", a: "Un aparato de vía formado por cuatro desvíos y una travesía que permite pasar de cualquiera de dos vías paralelas a la otra." },
+          { q: "¿Qué significa 'talonar' un desvío?", a: "Forzar el desplazamiento de las agujas al pasar un vehículo tomado de talón cuando el desvío estaba dispuesto para la vía contraria." }
+        ],
+        resources: [
+          { type: "Curso UGT PDF", label: "Ficha Desvío", url: `${UGT_BASE}/mod/resource/view.php?id=1189` },
+          { type: "Curso UGT PDF", label: "Ficha Bretelle", url: `${UGT_BASE}/mod/resource/view.php?id=1190` },
+          { type: "Curso UGT PDF", label: "Ficha Travesía", url: `${UGT_BASE}/mod/resource/view.php?id=1191` },
+          { type: "Curso UGT PDF", label: "Ficha Talonar", url: `${UGT_BASE}/mod/resource/view.php?id=1194` },
+          { type: "Curso UGT PDF", label: "Ficha Límites Estación", url: `${UGT_BASE}/mod/resource/view.php?id=1200` },
+          { type: "Curso UGT PDF", label: "Ficha BOI", url: `${UGT_BASE}/mod/resource/view.php?id=1203` },
+          { type: "Curso UGT PDF", label: "Ficha Consigna", url: `${UGT_BASE}/mod/resource/view.php?id=1204` },
+          { type: "Curso UGT PDF", label: "Partes Colisión y Arrollamiento", url: `${UGT_BASE}/mod/resource/view.php?id=1207` }
+        ]
+      },
+      {
+        id: "JC5", track: "JC", code: "Tema 4E",
+        title: "Manual de Operación Ferroviaria FGV",
+        summary: "Normas internas de explotación en Metrovalencia y TRAM, funciones del Jefe/a de Circulación y Puesto de Mando, y 7 baterías de test UGT.",
+        bullets: [
+          "<strong>Funciones del Jefe/a de Circulación:</strong> Dirección y control de la circulación en estaciones o puestos locales, gestión de itinerarios, enclavamientos y seguridad.",
+          "<strong>Coordinación con el Puesto de Mando (PM):</strong> Comunicación reglamentaria mediante radiotelefonía GSM-R / Tetra y registro de telefonemas.",
+          "<strong>Operación degradada:</strong> Actuación ante caída de CTC, fallo de circuitos de vía, falta de tensión en catenaria o inundaciones en túnel.",
+          "<strong>Práctica intensiva UGT:</strong> El curso dispone de 7 cuestionarios progresivos (Manual Operación 1 a 7)."
+        ],
+        tip: "Combina la lectura del PDF del Manual con los 7 tests numerados de UGT para fijar los detalles operativos propios de FGV.",
+        cards: [
+          { q: "¿Quién dirige en tiempo real la circulación global de trenes, energía e incidencias en la red de FGV?", a: "El Puesto de Mando (PM), en coordinación directa con los Jefes/as de Circulación." },
+          { q: "¿Cuántos cuestionarios específicos tiene el Manual de Operación Ferroviaria en el curso de UGT?", a: "7 cuestionarios progresivos (Tests 1 a 7)." }
+        ],
+        resources: [
+          { type: "Curso UGT PDF", label: "PDF Manual de Operación Ferroviaria", url: `${UGT_BASE}/mod/resource/view.php?id=1095` },
+          { type: "Vídeo UGT", label: "Vídeo Resumen Manual Operación", url: `${UGT_BASE}/mod/resource/view.php?id=1153` },
+          { type: "Test UGT", label: "Test Manual (1)", url: `${UGT_BASE}/mod/quiz/view.php?id=1096` },
+          { type: "Test UGT", label: "Test Manual (2)", url: `${UGT_BASE}/mod/quiz/view.php?id=1097` },
+          { type: "Test UGT", label: "Test Manual (3)", url: `${UGT_BASE}/mod/quiz/view.php?id=1098` },
+          { type: "Test UGT", label: "Test Manual (7)", url: `${UGT_BASE}/mod/quiz/view.php?id=1102` }
+        ]
+      },
+
+      // --- ESPECÍFICO AGENTE DE ESTACIONES (4 LECCIONES · METROVALENCIA) ---
+      {
+        id: "AE1", track: "AE", code: "Estaciones · Bloque 1",
+        title: "Instalaciones Fijas en Estaciones (Peaje, VTA, Ascensores y Escaleras)",
+        summary: "Funcionamiento, supervisión diaria y resolución de incidencias en líneas de peaje, máquinas expendedoras, ascensores, escaleras mecánicas y teleindicadores.",
+        bullets: [
+          "<strong>Líneas de peaje y tornos:</strong> Validación magnética/sin contacto, portillos PMR anchos y apertura automática hacia el exterior ante alarma de evacuación.",
+          "<strong>Máquinas expendedoras (VTA):</strong> Gestión de atascos de billetes/monedas, recaudación, reposición de papel y tickets de incidencia.",
+          "<strong>Ascensores y escaleras mecánicas:</strong> En caso de atrapamiento en ascensor, tranquilizar por interfono y avisar al PM/técnico; <strong>NUNCA forzar puertas</strong>.",
+          "<strong>Teleindicadores y megafonía:</strong> Información visual y acústica en tiempo real sobre destinos, tiempos de paso e incidencias."
+        ],
+        tip: "Pregunta fija de Agente de Estaciones: Jamás forzar manualmente las puertas de un ascensor averiado.",
+        cards: [
+          { q: "¿Qué hacen automáticamente los portillos de peaje al activarse una alarma de evacuación?", a: "Se liberan y abren automáticamente hacia el exterior." },
+          { q: "¿Cuál es la actuación obligatoria si un viajero queda atrapado en un ascensor?", a: "Tranquilizarlo por interfono y avisar al Puesto de Mando/técnico sin forzar las puertas." }
+        ],
+        resources: [
+          { type: "FGV Oficial", label: "PDF Oficial Bases Convocatoria FGV", url: "https://www.fgv.es/wp-content/uploads/2025/02/BASES-DE-LA-CONVOCATORIA-PUBLICA-DE-CONCURSO-SELECTIVO-DE-FERROCARRILS-DE-LA-GENERALITAT-VALENCIANA-POR-EL-SISTEMA-DE-CONCURSO-OPOSICION-PARA-CO.pdf" },
+          { type: "FGV Oficial", label: "Portal Convocatorias FGV", url: "https://www.fgv.es/la-empresa/trabaja-con-nosotros/convocatorias/" }
+        ]
+      },
+      {
+        id: "AE2", track: "AE", code: "Estaciones · Bloque 2",
+        title: "Reglamento de Viajeros FGV, Tarifas SUMA y Soportes Móbilis",
+        summary: "Doble validación, zonas A/B/C y solapes, transbordos gratuitos SUMA (90 y 110 min), bicicletas, patinetes, perros guía y recargos.",
+        bullets: [
+          "<strong>Doble validación obligatoria:</strong> En Metrovalencia debe validarse el título tanto al entrar como al salir.",
+          "<strong>Títulos SUMA y transbordos:</strong> 1 zona = <strong>90 min</strong> de transbordo gratuito | 2 zonas = <strong>110 min</strong> (integrado con EMT, MetroBus y Cercanías).",
+          "<strong>Gratuidad infantil y animales:</strong> Menores de <strong>10 años</strong> acompañados por adulto con título válido viajan gratis; perros guía/asistencia sin bozal ni transportín.",
+          "<strong>Tarjetas personalizadas:</strong> Son nominativas e intransferibles; si las usa otra persona, se intervienen cautelarmente y se levanta boletín."
+        ],
+        tip: "Memoriza: SUMA 1 zona = 90 min | SUMA 2 zonas = 110 min | Menores de 10 años gratis.",
+        cards: [
+          { q: "¿Cuántos minutos de transbordo gratuito incluye un título SUMA de 1 zona y de 2 zonas?", a: "90 minutos (1 zona) y 110 minutos (2 zonas)." },
+          { q: "¿Qué debe hacer el Agente si detecta a alguien usando un abono nominativo de otra persona?", a: "Intervenir cautelarmente la tarjeta y levantar boletín." }
+        ],
+        resources: [
+          { type: "FGV Oficial", label: "Normativa y Reglamento Viajeros Metrovalencia", url: "https://www.metrovalencia.es/es/atencion-al-cliente/normativa/" },
+          { type: "FGV Oficial", label: "Títulos SUMA, Móbilis y Tarifas Oficiales", url: "https://www.metrovalencia.es/es/titulos-y-tarifas/" },
+          { type: "DOGV", label: "DOGV Tarifas Transporte Valencia", url: "https://dogv.gva.es/" }
+        ]
+      },
+      {
+        id: "AE3", track: "AE", code: "Estaciones · Bloque 3",
+        title: "Atención al Viajero, Accesibilidad Universal (PMR) y Reclamaciones",
+        summary: "Protocolo de calidad de atención, pavimento podotáctil, bucles magnéticos, asistencia a PMR y gestión de hojas de reclamaciones.",
+        bullets: [
+          "<strong>Pavimento podotáctil:</strong> Franja acanalada (guía direccional desde calle hasta andén) y franja amarilla de botones (advertencia de borde de andén).",
+          "<strong>Bucles de inducción magnética:</strong> Transmiten audio directo a audífonos en posición T en ventanillas e interfonos.",
+          "<strong>Asistencia PMR:</strong> Acompañamiento, despliegue de rampas de acceso tren-andén y ubicación en coches accesibles.",
+          "<strong>Hojas de reclamaciones:</strong> Disponibles en todas las estaciones con personal y Centros de Atención al Cliente (CAC)."
+        ],
+        tip: "Regla visual: Canales = Caminar (guía) | Botones = Borde de andén (peligro).",
+        cards: [
+          { q: "¿Qué diferencia el pavimento podotáctil acanalado del de botones?", a: "El acanalado guía el recorrido; el de botones advierte de peligro en el borde del andén." },
+          { q: "¿Para qué sirve el bucle de inducción magnética en taquillas e interfonos?", a: "Permite que las personas con audífono escuchen el mensaje sin ruido ambiente." }
+        ],
+        resources: [
+          { type: "FGV Oficial", label: "Guía Accesibilidad PMR Metrovalencia", url: "https://www.metrovalencia.es/es/atencion-al-cliente/accesibilidad/" },
+          { type: "FGV Oficial", label: "Atención al Cliente y Reclamaciones", url: "https://www.metrovalencia.es/es/atencion-al-cliente/" }
+        ]
+      },
+      {
+        id: "AE4", track: "AE", code: "Estaciones · Bloque 4",
+        title: "Protocolos Operativos de Estación, Evacuación y Objetos en Vía",
+        summary: "Apertura y cierre de estaciones, planes de autoprotección subterráneos, desalojo de trenes y dispositivos especiales (Fallas).",
+        bullets: [
+          "<strong>Apertura y cierre:</strong> Revisión de alumbrado, instalaciones y andenes antes de abrir; inspección completa antes de cerrar para que no quede nadie.",
+          "<strong>Objetos caídos a vía:</strong> Prohibido bajar a la vía sin autorización expresa y corte confirmado del Puesto de Mando.",
+          "<strong>Desalojo de trenes:</strong> Recorrer interiormente todos los coches antes de retirar un tren vacío a talleres.",
+          "<strong>Evacuación en túnel/estación:</strong> Prohibido usar ascensores en incendio/humo; guiar al pasaje por escaleras fijas hacia salidas de emergencia."
+        ],
+        tip: "Nunca bajar a vía por un móvil caído sin permiso del Puesto de Mando; siempre recorrer todos los coches al desalojar.",
+        cards: [
+          { q: "¿Puede bajar el Agente a la vía a recoger un objeto caído si no ve ningún tren?", a: "No, está prohibido sin autorización expresa y corte confirmado por el Puesto de Mando." },
+          { q: "¿Qué comprobación obligatoria hace el Agente al desalojar un tren en estación?", a: "Recorrer interiormente todos los coches para asegurar que no queda ningún viajero." }
+        ],
+        resources: [
+          { type: "FGV Oficial", label: "Portal Corporativo FGV", url: "https://www.fgv.es/" },
+          { type: "Curso UGT PDF", label: "Manual Operación Ferroviaria UGT", url: `${UGT_BASE}/mod/resource/view.php?id=1095` }
+        ]
+      },
+
+      // --- VALENCIANO A2 OFICIAL (4 MÓDULOS · ORDEN 7/2017 Y JQCV / EOI) ---
+      {
+        id: "VA1", track: "A2", code: "Valenciano A2 · Área 1",
+        title: "Comprensió Escrita A2 (Lectura de Cartells, Correus, Notes i Avisos)",
+        summary: "Preparació oficial JQCV / EOI (Ordre 7/2017): comprensió global i específica de textos breus quotidians (horaris, anuncis, correus personals, fullets).",
+        bullets: [
+          "<strong>Tipologia de textos reals JQCV A2:</strong> Cartells informatius, anuncis de lloguer/compra, correus electrònics d'amics, fullets culturals i instruccions senzilles.",
+          "<strong>Connectors essencials de lectura:</strong> <em>per a (para), amb (con), sense (sin), fins a (hasta), des de (desde), prop de (cerca de), lluny de (lejos de)</em>.",
+          "<strong>Lèxic quotidià bàsic:</strong> Dies (<em>dilluns a diumenge</em> en minúscula), mesos, hores (<em>un quart de deu, dos quarts d’onze</em>), parts del dia (<em>matí, vesprada, nit</em>).",
+          "<strong>Tècnica d'examen:</strong> Llig primer les preguntes, localitza dades concretes (preus, dates, condicions) i descarta opcions que contradiuen el text."
+        ],
+        tip: "El certificat A2 és una prova oficial general d'idioma (JQCV/EOI), independent de FGV: els textos tracten sobre vida diària, oci, casa i feina.",
+        cards: [
+          { q: "¿Què signifiquen les preposicions i locucions 'amb', 'sense', 'prop de' i 'lluny de'?", a: "Amb = con | Sense = sin | Prop de = cerca de | Lluny de = lejos de." },
+          { q: "¿Com s'escriuen els dies de la setmana en valencià i com es diu 'por la tarde'?", a: "Dilluns, dimarts, dimecres, dijous, divendres, dissabte, diumenge (en minúscula); 'de vesprada'." }
+        ],
+        resources: [
+          { type: "JQCV / AVL", label: "Models Examen A2 Oficials JQCV", url: "https://jqcv.gva.es/es/proves-de-certificacio" },
+          { type: "DOGV", label: "DOGV Ordre 7/2017 (Certificats Oficials)", url: "https://dogv.gva.es/" },
+          { type: "JQCV / AVL", label: "Diccionari Normatiu Valencià AVL", url: "https://www.avl.gva.es/lexicval/" }
+        ]
+      },
+      {
+        id: "VA2", track: "A2", code: "Valenciano A2 · Área 2",
+        title: "Comprensió Oral A2 (Converses Quotidianes, Missatges i Indicacions)",
+        summary: "Audició de diàlegs clars i missatges quotidians sobre família, compres, salut, temps lliure i indicacions al carrer.",
+        bullets: [
+          "<strong>Situacions habituals en l'àudio A2:</strong> Reserves en un restaurant, cita al metge, compres al mercat, plans de cap de setmana i missatges de contestador.",
+          "<strong>Expressions clau d'interacció:</strong> <em>Què et sembla si...?, A quina hora quedem?, Quant val això?, Em fa mal el cap / la gola</em>.",
+          "<strong>Diferències fonètiques útils:</strong> Distinció entre <em>e/o obertes i tancades</em>, <em>essa sonora (casa, rosa)</em> i <em>essa sorda (passar, plaça)</em>.",
+          "<strong>Consell JQCV:</strong> En la prova oficial cada àudio s'escolta <strong>dues vegades</strong>; aprofita la primera per a entendre el tema i la segona per a confirmar detalls."
+        ],
+        tip: "Escolta 10 minuts al dia d'À Punt Ràdio o pòdcasts senzills en valencià per a acostumar l'oïda abans de l'examen.",
+        cards: [
+          { q: "¿Quantes vegades s'escolta cada enregistrament en la prova oficial de Comprensió Oral de la JQCV?", a: "Dues vegades." },
+          { q: "¿Com es diu en valencià 'Me duele la cabeza y la garganta'?", a: "Em fa mal el cap i la gola." }
+        ],
+        resources: [
+          { type: "JQCV / AVL", label: "Portal Proves Oficials JQCV", url: "https://jqcv.gva.es/" },
+          { type: "JQCV / AVL", label: "À Punt Ràdio (Pràctica Audició)", url: "https://www.apuntmedia.es/" }
+        ]
+      },
+      {
+        id: "VA3", track: "A2", code: "Valenciano A2 · Área 3",
+        title: "Gramàtica i Vocabulari Normatiu A2 (Articles, Pronoms Febles i Verbs)",
+        summary: "Nucli gramatical de l'Ordre 7/2017: articles i apostrofació, pronoms febles bàsics, temps verbals (present, passat perifràstic, futur) i accentuació.",
+        bullets: [
+          "<strong>Articles i l'apòstrof:</strong> <em>el, la, l', els, les</em>. S'apostrofa davant vocal o h muda (<em>l'amic, l'hora</em>), EXCEPTE <em>la</em> davant <em>i, u, hi, hu</em> àtones (<em>la universitat, la història</em>).",
+          "<strong>Contraccions:</strong> <em>al, del, pel, als, dels, pels</em> (però davant vocal mana l'apòstrof: <em>de l'home</em>).",
+          "<strong>Pronoms febles bàsics A2:</strong> <em>em (a mi), et (a tu), es (reflexiu), ens (a nosaltres), us (a vosaltres), li (CI singular), els (CI plural), ho (neutre), en, hi</em>.",
+          "<strong>Verbs clau:</strong> Present (<em>sóc, tinc, vaig, vinc, faig</em>), Passat perifràstic (<em>vaig + infinitiu: ahir vaig estudiar</em>) i Futur (<em>demà estudiaré</em>)."
+        ],
+        tip: "Tres regles d'or A2: 1) 'la història / la universitat' sense apòstrof. 2) Passat amb 'vaig + infinitiu'. 3) Plurals femenins en '-es' (cases, places).",
+        cards: [
+          { q: "¿Quina és la forma correcta: 'l'universitat' o 'la universitat'? Per què?", a: "'La universitat', perquè l'article femení 'la' no s'apostrofa davant i/u àtones." },
+          { q: "¿Quins són els pronoms febles de complement indirecte singular i plural en nivell A2?", a: "'Li' (singular: a ell/ella/vosté) i 'els' (plural: a ells/elles/vostés)." }
+        ],
+        resources: [
+          { type: "JQCV / AVL", label: "Gramàtica Normativa AVL", url: "https://www.avl.gva.es/" },
+          { type: "JQCV / AVL", label: "Guia Nivell A2 JQCV", url: "https://jqcv.gva.es/es/proves-de-certificacio" }
+        ]
+      },
+      {
+        id: "VA4", track: "A2", code: "Valenciano A2 · Área 4",
+        title: "Expressió Escrita i Oral JQCV (Plantilles de 50-80 Paraules i Diàleg)",
+        summary: "Models memoritzables per a redactar notes, postals i correus electrònics (50-80 paraules) i guió per a l'entrevista i diàleg oral.",
+        bullets: [
+          "<strong>Tasca 1 Escrita (Nota / Postal · 30-40 paraules):</strong> Salutació + motiu breu + comiat (Ex: <em>Hola Anna, hui arribe a les huit de la vesprada. Ens veiem a casa! Una abraçada, Nuria</em>).",
+          "<strong>Tasca 2 Escrita (Correu / Carta · 60-80 paraules):</strong> <em>Benvolgut/da...</em> (formal) o <em>Hola...</em> (informal) + connectors (<em>en primer lloc, a més a més, per això, finalment</em>) + <em>Atentament / Una salutació</em>.",
+          "<strong>Prova Oral A2 (2 parts):</strong> 1) Monòleg breu presentant-te (nom, ciutat, família, treball, aficions). 2) Diàleg quotidià amb l'examinador o company.",
+          "<strong>Revisió final en 1 minut:</strong> Comprova majúscules, accents oberts/tancats bàsics (<em>València, però, perquè, també</em>) i plurals femenins en <em>-es</em>."
+        ],
+        tip: "En la redacció A2 escriu frases curtes i clares (subjecte + verb + complements) i compta que arribes al mínim de paraules demanat.",
+        cards: [
+          { q: "¿Quants mots (paraules) se solen demanar en la redacció llarga de l'examen A2 de la JQCV?", a: "Entre 60 i 80 paraules (i unes 30-40 en la nota breu)." },
+          { q: "¿Quins connectors pots usar per a estructurar una redacció A2 amb bona nota?", a: "En primer lloc, a més a més (además), per això (por eso) i finalment." }
+        ],
+        resources: [
+          { type: "JQCV / AVL", label: "Exàmens Mostra Oficials JQCV A2", url: "https://jqcv.gva.es/es/proves-de-certificacio" },
+          { type: "JQCV / AVL", label: "EOI Comunitat Valenciana", url: "https://eoi.gva.es/" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. BATERÍAS DE TESTS (+0.50 / -0.25 FGV Y VALENCIANO A2 OFICIAL)
+    // =========================================================================
+
+    const TEST_DECKS = [
+      {
+        id: "TD_COMUN", track: "COMUN",
+        title: "Test Tronco Común · Igualdad (3/2007), PRL (31/1995), LGTBI (4/2023) y Ley 7/2018",
+        desc: "Preguntas transversales válidas tanto para Agente de Estaciones como para Jefe/a de Circulación.",
+        questions: [
+          {
+            q: "Según el artículo 13 de la LO 3/2007 de Igualdad, corresponde a la persona demandada probar la ausencia de discriminación por razón de sexo, EXCEPTO:",
+            options: ["En los procesos laborales.", "En los procesos contencioso-administrativos.", "En los procesos penales.", "En reclamaciones ante empresas públicas."],
+            correct: 2,
+            exp: "El artículo 13 de la LO 3/2007 exceptúa expresamente los procesos penales."
+          },
+          {
+            q: "Conforme al artículo 15 de la Ley 31/1995 de Prevención de Riesgos Laborales, ¿cuál es el PRIMER principio de la acción preventiva?",
+            options: ["Evaluar los riesgos que no se puedan evitar.", "Evitar los riesgos.", "Anteponer la protección individual.", "Dar instrucciones a los trabajadores."],
+            correct: 1,
+            exp: "El primer principio preventivo del Art. 15 es siempre 'Evitar los riesgos'."
+          },
+          {
+            q: "¿Con qué periodicidad ordinaria se reúne el Comité de Seguridad y Salud según el Capítulo V (Art. 38) de la Ley 31/1995?",
+            options: ["Mensualmente.", "Trimestralmente.", "Semestralmente.", "Anualmente."],
+            correct: 1,
+            exp: "El Comité de Seguridad y Salud se reúne trimestralmente."
+          },
+          {
+            q: "En la Ley 4/2023 (Art. 3), ¿cómo se denomina la situación en la que una persona es tratada menos favorablemente por su relación con una persona LGTBI?",
+            options: ["Discriminación por error.", "Discriminación por asociación.", "Discriminación indirecta.", "Acoso ambiental."],
+            correct: 1,
+            exp: "La discriminación por asociación se produce por la relación o vinculación con personas LGTBI."
+          },
+          {
+            q: "Según la Ley 7/2018 de Seguridad Ferroviaria de la Comunitat Valenciana, el personal de FGV en funciones de inspección y vigilancia tiene la condición de:",
+            options: ["Auxiliar técnico.", "Agente de la autoridad.", "Perito de parte.", "Vigilante sin presunción de veracidad."],
+            correct: 1,
+            exp: "Tiene la condición legal de agente de la autoridad y sus actas gozan de presunción de veracidad."
+          }
+        ]
+      },
+      {
+        id: "TD_JC_1", track: "JC",
+        title: "Test Jefe/a Circulación 1 · Reglamento de Circulación (Orden 3/2022 · T. I a III)",
+        desc: "Definiciones, abreviaturas, señales fijas y normas de expedición y recepción de trenes.",
+        questions: [
+          {
+            q: "Según el Reglamento de Circulación (Orden 3/2022), ¿qué impone al maquinista la prescripción de 'Marcha a la Vista'?",
+            options: ["Circular a velocidad máxima autorizada.", "Avanzar con precaución regulando la velocidad para poder detenerse ante cualquier obstáculo o señal visible.", "Circular únicamente con autorización escrita del Interventor.", "Detenerse obligatoriamente en todos los apeaderos."],
+            correct: 1,
+            exp: "La marcha a la vista obliga a regular la velocidad para detener el tren ante cualquier obstáculo o señal que ordene parada."
+          },
+          {
+            q: "En el Título II del Reglamento de Circulación, las señales fijas se clasifican en:",
+            options: ["Luminosas, acústicas y manuales.", "Fundamentales, indicadoras y de limitación de velocidad.", "De entrada, de salida y de retroceso.", "Preventivas, de peligro y de fin de trayecto."],
+            correct: 1,
+            exp: "Las señales fijas se dividen en fundamentales, indicadoras y de limitación de velocidad."
+          },
+          {
+            q: "¿Qué significan las siglas BAU y BAD en el Título IV del Reglamento de Circulación?",
+            options: ["Bloqueo Automático en Vía Única y Bloqueo Automático en Vía Doble.", "Boletín de Autorización Única y Boletín de Autorización Doble.", "Barrera Automática Urbana y Barrera Automática Directa.", "Base Auxiliar de Unidad y Base Auxiliar de Dirección."],
+            correct: 0,
+            exp: "BAU = Bloqueo Automático en Vía Única | BAD = Bloqueo Automático en Vía Doble."
+          },
+          {
+            q: "¿Cuál es el principio fundamental de todo sistema de bloqueo ferroviario (Título IV)?",
+            options: ["Permitir que circulen dos trenes a la vez en el mismo cantón.", "Garantizar que no coincidan simultáneamente dos trenes en el mismo cantón de bloqueo.", "Sustituir todas las señales fijas por banderines.", "Evitar paradas comerciales en estaciones intermedias."],
+            correct: 1,
+            exp: "El bloqueo garantiza el espaciamiento de trenes manteniendo libre cada cantón antes de autorizar la entrada."
+          },
+          {
+            q: "¿Qué líneas tranviarias existen en Metrovalencia según el Tema 2E de Red FGV?",
+            options: ["Líneas 1, 2, 3 y 5.", "Líneas 4, 6, 8 y 10.", "Líneas 3, 5, 7 y 9.", "Líneas 1, 4, 7 y 10."],
+            correct: 1,
+            exp: "En Metrovalencia las líneas tranviarias son la 4, 6, 8 y 10."
+          }
+        ]
+      },
+      {
+        id: "TD_JC_2", track: "JC",
+        title: "Test Jefe/a Circulación 2 · Bloqueos, Trabajos, Averías, Material Extra y Manual",
+        desc: "Título V y VI, desvíos, bretelle, talonar, BOI y Manual de Operación Ferroviaria.",
+        questions: [
+          {
+            q: "En infraestructura ferroviaria (Material Extra UGT), ¿qué es una 'bretelle'?",
+            options: ["Un tope final de vía muerta.", "Una comunicación en X entre dos vías paralelas compuesta por cuatro desvíos y una travesía.", "Un tipo de señal portátil nocturna.", "Un freno de estacionamiento."],
+            correct: 1,
+            exp: "La bretelle enlaza dos vías paralelas permitiendo el paso en ambos sentidos."
+          },
+          {
+            q: "¿Qué significa 'talonar' un desvío?",
+            options: ["Engrasar las agujas antes de abrir el servicio.", "Forzar el movimiento de las agujas al pasar un vehículo tomado de talón cuando estaba orientado para la otra vía.", "Enclavar el desvío con cerrojo.", "Medir el ancho de vía."],
+            correct: 1,
+            exp: "Talonar es abrir las agujas al paso de las ruedas en sentido convergente cuando el desvío estaba dispuesto para la vía opuesta."
+          },
+          {
+            q: "¿Qué significan las siglas BOI en la documentación operativa de circulación de FGV?",
+            options: ["Boletín de Órdenes e Informaciones.", "Base Operativa de Infraestructura.", "Bloqueo Ordinario de Intervención.", "Boletín Oficial de Incidencias."],
+            correct: 0,
+            exp: "BOI corresponde al Boletín de Órdenes e Informaciones."
+          },
+          {
+            q: "Conforme al Título VI del Reglamento de Circulación, ante una anormalidad o fallo de instalaciones de seguridad debe prevalecer siempre:",
+            options: ["La puntualidad comercial del servicio.", "La seguridad de la circulación y las órdenes registradas del Puesto de Mando.", "La velocidad máxima de itinerario.", "La decisión unilateral del viajero."],
+            correct: 1,
+            exp: "La seguridad ferroviaria y las instrucciones reglamentarias del PM prevalecen sobre cualquier criterio comercial."
+          },
+          {
+            q: "¿Qué regula el Título V del Reglamento de Circulación Ferroviaria y Tranviaria CV?",
+            options: ["Tarifas y títulos de transporte.", "Trabajos y trenes de trabajos.", "Planes de Igualdad en FGV.", "Clasificación de estaciones."],
+            correct: 1,
+            exp: "El Título V regula la ejecución y protección de trabajos y trenes de trabajos."
+          }
+        ]
+      },
+      {
+        id: "TD_AE_1", track: "AE",
+        title: "Test Agente de Estaciones · Instalaciones, Tarifas SUMA y Atención PMR",
+        desc: "Peaje, ascensores, doble validación, transbordos SUMA, accesibilidad y desalojo.",
+        questions: [
+          {
+            q: "¿De cuántos minutos dispone un viajero para realizar transbordos gratuitos con un título SUMA de 1 zona y de 2 zonas?",
+            options: ["60 min (1 zona) y 90 min (2 zonas).", "90 min (1 zona) y 110 min (2 zonas).", "100 min (1 zona) y 120 min (2 zonas).", "45 min en ambos casos."],
+            correct: 1,
+            exp: "Los títulos SUMA ofrecen 90 minutos (1 zona) y 110 minutos (2 zonas) de transbordo gratuito."
+          },
+          {
+            q: "En Metrovalencia, la validación de la tarjeta de transporte por parte del viajero es:",
+            options: ["Obligatoria solo al entrar.", "Obligatoria tanto a la entrada como a la salida de las estaciones.", "Opcional si lleva abono mensual.", "Solo obligatoria en Zona C."],
+            correct: 1,
+            exp: "Es obligatorio validar tanto a la entrada como a la salida."
+          },
+          {
+            q: "Si una persona queda atrapada en un ascensor de la estación, ¿qué debe hacer el Agente de Estaciones?",
+            options: ["Forzar las puertas exteriores con una palanca.", "Tranquilizarla por interfono y avisar al Puesto de Mando / técnico sin forzar puertas.", "Cortar el alumbrado del vestíbulo.", "Pedir ayuda a viajeros para abrirla."],
+            correct: 1,
+            exp: "Nunca deben forzarse manualmente las puertas de un ascensor."
+          },
+          {
+            q: "¿Qué indica el pavimento podotáctil amarillo de botones situado junto a la vía?",
+            options: ["Dirección hacia las taquillas.", "Advertencia de peligro por proximidad al borde del andén.", "Zona de espera de bicicletas.", "Aislamiento de vibraciones."],
+            correct: 1,
+            exp: "El pavimento de botones advierte de proximidad al borde del andén; el acanalado guía el desplazamiento."
+          },
+          {
+            q: "¿Hasta qué edad viajan gratis los niños acompañados por un adulto con título válido en Metrovalencia?",
+            options: ["Menores de 4 años.", "Menores de 6 años.", "Menores de 10 años.", "Menores de 12 años."],
+            correct: 2,
+            exp: "Los menores de 10 años acompañados por un adulto con billete válido viajan gratis."
+          }
+        ]
+      },
+      {
+        id: "TD_A2_OFICIAL", track: "A2",
+        title: "Test Oficial Valenciano A2 (JQCV / EOI) · Gramàtica, Lèxic i Comprensió",
+        desc: "Simulacre oficial d'idioma (independent de FGV) segons l'Ordre 7/2017: articles, pronoms, verbs i expressió quotidiana.",
+        questions: [
+          {
+            q: "Assenyala la frase correcta pel que fa a l’ús de l’apòstrof:",
+            options: ["L’universitat està molt prop de l’estació.", "La universitat està molt prop de l’estació.", "La universitat està molt prop de la estació.", "L’història d’aquesta ciutat és interessant."],
+            correct: 1,
+            exp: "'La universitat' i 'la història' no s’apostrofen perquè l'article femení 'la' no s’apostrofa davant i/u àtones."
+          },
+          {
+            q: "Completa amb el passat perifràstic: 'Ahir nosaltres ______ al mercat a comprar fruita.'",
+            options: ["vam anar", "anirem", "anem", "hem anarem"],
+            correct: 0,
+            exp: "El passat perifràstic es forma amb el present auxiliar (vaig, vas, va, vam, vau, van) + infinitiu: 'vam anar'."
+          },
+          {
+            q: "Tria el pronom feble adequat: 'La meua mare fa anys demà i jo ___ compraré un llibre.'",
+            options: ["els", "li", "ho", "ens"],
+            correct: 1,
+            exp: "'Li' substitueix el complement indirecte singular (a ella / a la meua mare)."
+          },
+          {
+            q: "Quin és el plural correcte dels substantius femenins 'plaça' i 'botiga'?",
+            options: ["Plaças i botigas.", "Places i botigues.", "Plaçes i botiges.", "Places i botigas."],
+            correct: 1,
+            exp: "El plural femení acaba en -es amb els canvis ortogràfics ç -> c ('places') i g -> gu ('botigues')."
+          },
+          {
+            q: "Com es diu en valencià 'Por la tarde estudio una hora en casa'?",
+            options: ["De vesprada estudie una hora a casa.", "De tarda estudio una hora en casa.", "Per la vesprada estudie una hora en casa.", "De matí estudie una hora a casa."],
+            correct: 0,
+            exp: "'De vesprada estudie una hora a casa' és la forma genuïna i normativa en valencià."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. BIBLIOTECA DE PDFs DIRECTOS (BOE, BASES FGV, 10 LÍNEAS Y SECCIONES UGT)
+    // =========================================================================
+
+    const DIRECT_BOE_PDFS = [
+      { tag: "BOE PDF", title: "LO 3/2007 Igualdad Efectiva (PDF Consolidado)", desc: "Texto íntegro oficial publicado por el BOE listo para descargar o leer.", url: "https://www.boe.es/buscar/pdf/2007/BOE-A-2007-6115-consolidado.pdf" },
+      { tag: "BOE PDF", title: "Ley 31/1995 Prevención Riesgos Laborales (PDF)", desc: "Texto consolidado oficial del BOE con artículos de derechos y comités.", url: "https://www.boe.es/buscar/pdf/1995/BOE-A-1995-24292-consolidado.pdf" },
+      { tag: "BOE PDF", title: "Ley 4/2023 Igualdad Trans y LGTBI (PDF)", desc: "Texto oficial del BOE (Tema 3G del curso UGT).", url: "https://www.boe.es/buscar/pdf/2023/BOE-A-2023-5366-consolidado.pdf" },
+      { tag: "BOE PDF", title: "Ley 7/2018 Seguridad Ferroviaria CV (PDF)", desc: "Texto consolidado oficial aplicable a FGV (Tema 1E).", url: "https://www.boe.es/buscar/pdf/2018/BOE-A-2018-5349-consolidado.pdf" },
+      { tag: "FGV PDF", title: "Bases Oficiales Convocatoria FGV (PDF)", desc: "Documento oficial de bases del proceso selectivo concurso-oposición FGV.", url: "https://www.fgv.es/wp-content/uploads/2025/02/BASES-DE-LA-CONVOCATORIA-PUBLICA-DE-CONCURSO-SELECTIVO-DE-FERROCARRILS-DE-LA-GENERALITAT-VALENCIANA-POR-EL-SISTEMA-DE-CONCURSO-OPOSICION-PARA-CO.pdf" },
+      { tag: "Curso UGT PDF", title: "Manual de Operación Ferroviaria (PDF UGT)", desc: "Manual interno de operación ferroviaria del curso UGT (Tema 4E).", url: `${UGT_BASE}/mod/resource/view.php?id=1095` }
+    ];
+
+    const METRO_LINES_PDFS = [
+      { label: "Línea 1", url: `${UGT_BASE}/pluginfile.php/3402/mod_folder/content/0/Li%CC%81nea%201.pdf` },
+      { label: "Línea 2", url: `${UGT_BASE}/pluginfile.php/3402/mod_folder/content/0/Li%CC%81nea%202.pdf` },
+      { label: "Línea 3", url: `${UGT_BASE}/pluginfile.php/3402/mod_folder/content/0/Li%CC%81nea%203.pdf` },
+      { label: "Línea 4", url: `${UGT_BASE}/pluginfile.php/3402/mod_folder/content/0/Li%CC%81nea%204.pdf` },
+      { label: "Línea 5", url: `${UGT_BASE}/pluginfile.php/3402/mod_folder/content/0/Li%CC%81nea%205.pdf` },
+      { label: "Línea 6", url: `${UGT_BASE}/pluginfile.php/3402/mod_folder/content/0/Li%CC%81nea%206.pdf` },
+      { label: "Línea 7", url: `${UGT_BASE}/pluginfile.php/3402/mod_folder/content/0/Li%CC%81nea%207.pdf` },
+      { label: "Línea 8", url: `${UGT_BASE}/pluginfile.php/3402/mod_folder/content/0/Li%CC%81nea%208.pdf` },
+      { label: "Línea 9", url: `${UGT_BASE}/pluginfile.php/3402/mod_folder/content/0/Li%CC%81nea%209.pdf` },
+      { label: "Línea 10", url: `${UGT_BASE}/pluginfile.php/3402/mod_folder/content/0/Li%CC%81nea%2010.pdf` }
+    ];
+
+    const UGT_COURSE_SECTIONS = [
+      { tag: "Bases UGT", title: "Explicación Bases de la Convocatoria", desc: "Documento oficial de bases explicado e instrucciones app móvil Moodle.", url: `${UGT_BASE}/mod/resource/view.php?id=1164` },
+      { tag: "Tema 1G-3G", title: "Temario General (Igualdad, PRL y Ley Trans/LGTBI)", desc: "PDFs, vídeos y tests de LO 3/2007, Ley 31/1995 y Ley 4/2023.", url: `${UGT_BASE}/course/section.php?id=120` },
+      { tag: "Tema 1E", title: "Ley 7/2018 de Seguridad Ferroviaria CV", desc: "Carpeta de modificaciones, Títulos I y III y Disposiciones Adicionales.", url: `${UGT_BASE}/course/section.php?id=124` },
+      { tag: "Tema 2E", title: "Red y Planos Zonales (Metrovalencia y TRAM)", desc: "Planos mudos, ejercicios de arrastrar y soltar y ordena paradas.", url: `${UGT_BASE}/course/section.php?id=125` },
+      { tag: "Tema 3E", title: "Reglamento de Circulación (Orden 3/2022)", desc: "Títulos I a VI, abreviaturas, vídeos de cantón BAU/BAD y Anexos.", url: `${UGT_BASE}/course/section.php?id=128` },
+      { tag: "Material Extra", title: "Fichas Prácticas Clases Presenciales", desc: "Desvío, Bretelle, Travesía, Tren India, Talonar, BOI, Consigna y Partes.", url: `${UGT_BASE}/course/section.php?id=128#section-16` },
+      { tag: "Tema 4E", title: "Manual de Operación Ferroviaria FGV", desc: "Manual completo y baterías de test 1 a 7 en Moodle.", url: `${UGT_BASE}/course/section.php?id=129` },
+      { tag: "Multimedia", title: "Podcasts de Audio y Vídeos Resumen UGT", desc: "Audios y vídeos explicativos de todos los títulos para repasar escuchando.", url: `${UGT_BASE}/course/section.php?id=133` }
+    ];
+
+    const UGT_QUIZ_SHORTCUTS = [
+      { label: "Test Reglamento Cap. I.01", url: `${UGT_BASE}/mod/quiz/view.php?id=1039` },
+      { label: "Test Señales Cap. II.01", url: `${UGT_BASE}/mod/quiz/view.php?id=1049` },
+      { label: "Test Circulación Cap. III.01", url: `${UGT_BASE}/mod/quiz/view.php?id=1060` },
+      { label: "Test Bloqueos Cap. IV.01", url: `${UGT_BASE}/mod/quiz/view.php?id=1071` },
+      { label: "Test Trabajos Cap. V.01", url: `${UGT_BASE}/mod/quiz/view.php?id=1078` },
+      { label: "Test Averías Cap. VI.01", url: `${UGT_BASE}/mod/quiz/view.php?id=1084` },
+      { label: "Test Anexos Reglamento", url: `${UGT_BASE}/mod/quiz/view.php?id=1093` },
+      { label: "Test Manual Operación (1)", url: `${UGT_BASE}/mod/quiz/view.php?id=1096` },
+      { label: "Test Manual Operación (2)", url: `${UGT_BASE}/mod/quiz/view.php?id=1097` },
+      { label: "Test Manual Operación (3)", url: `${UGT_BASE}/mod/quiz/view.php?id=1098` },
+      { label: "Ordena Paradas Metro L1", url: `${UGT_BASE}/mod/quiz/view.php?id=1014` },
+      { label: "Ordena Paradas Metro L3", url: `${UGT_BASE}/mod/quiz/view.php?id=1018` }
+    ];
+
+    const OFFICIAL_PORTALS = [
+      { tag: "FGV Empleo", title: "Trabaja con Nosotros — FGV", desc: "Convocatorias oficiales, listas de admitidos y bolsas de Agente y Circulación.", url: "https://www.fgv.es/la-empresa/trabaja-con-nosotros/" },
+      { tag: "Valenciano A2", title: "JQCV · Junta Qualificadora Coneixements Valencià", desc: "Fechas de matrícula, modelos oficiales de examen A2 y criterios de evaluación.", url: "https://jqcv.gva.es/es/proves-de-certificacio" },
+      { tag: "Valenciano A2", title: "EOI · Escoles Oficials d'Idiomes GVA", desc: "Pruebas de certificación A2 de valenciano en toda la Comunitat Valenciana.", url: "https://eoi.gva.es/" },
+      { tag: "DOGV Oficial", title: "Diari Oficial de la Generalitat Valenciana", desc: "Consulta oficial de la Orden 3/2022 (Circulación), Orden 7/2017 (A2) y Tarifas.", url: "https://dogv.gva.es/" },
+      { tag: "AVL Oficial", title: "Diccionari Normatiu Valencià (AVL)", desc: "Consulta oficial de ortografía, verbos y léxico normativo valenciano.", url: "https://www.avl.gva.es/lexicval/" },
+      { tag: "Metrovalencia", title: "Normativa y Tarifas Oficiales Metrovalencia", desc: "Reglamento de viajeros, títulos SUMA y accesibilidad PMR.", url: "https://www.metrovalencia.es/es/atencion-al-cliente/normativa/" }
+    ];
+
+    // Helper para estilos de insignias de recursos originales
+    function getResBadgeStyle(type) {
+      if (type === "BOE PDF" || type === "FGV PDF") return "bg-red-50 text-red-700 border-red-200 hover:bg-red-600 hover:text-white";
+      if (type === "BOE Web" || type === "DOGV") return "bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-600 hover:text-white";
+      if (type === "Curso UGT PDF") return "bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-600 hover:text-white";
+      if (type === "Test UGT") return "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-600 hover:text-white";
+      if (type === "Vídeo UGT") return "bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-600 hover:text-white";
+      return "bg-teal-50 text-teal-800 border-teal-200 hover:bg-teal-600 hover:text-white";
+    }
+
+    // =========================================================================
+    // 5. ESTADO GLOBAL Y LÓGICA DE PLANIFICACIÓN SIN ACUMULACIÓN DE ATRASOS
+    // =========================================================================
+
+    function addMonthsISO(months) {
+      const d = new Date();
+      d.setMonth(d.getMonth() + months);
+      return d.toISOString().split("T")[0];
+    }
+
+    let state = {
+      initialized: false,
+      updatedAt: 0,
+      activeTab: "plan",
+      studyMode: "combinado_comun",
+      dailyMinutes: 60,
+      timeSlot: "Tarde-Noche (19:30 - 21:30)",
+      activeDays: [1, 2, 3, 4, 5],
+      a2Level: "base",
+      a2Intensive: false,
+      a2Passed: false,
+      fgvPriority: "none",
+      a2Date: addMonthsISO(6),
+      aeDate: addMonthsISO(12),
+      jcDate: addMonthsISO(12),
+      validatedLessons: [],
+      validatedTests: [],
+      testScores: {},
+      failedQuestions: [],
+      weekDayStates: {},
+      todayDateStr: new Date().toISOString().split("T")[0],
+      todayStudiedMinutes: 0,
+      studyFilter: "active_mode"
+    };
+
+    function ensureTodayReset() {
+      const today = new Date().toISOString().split("T")[0];
+      if (state.todayDateStr !== today) {
+        state.todayDateStr = today;
+        state.todayStudiedMinutes = 0;
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STATE_KEY);
+        if (raw) {
+          state = { ...state, ...JSON.parse(raw) };
+        }
+        ensureTodayReset();
+      } catch (e) {}
+    }
+
+    function saveState(syncCloud = true) {
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      if (syncCloud) scheduleCloudPush();
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      const el = document.createElement("div");
+      el.className = "bg-navy-dark text-white px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-xl border-l-4 border-teal-400 transition-opacity duration-300";
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function getActiveTracks() {
+      const tracks = [];
+      if (!state.a2Passed) tracks.push("A2");
+      if (state.studyMode === "solo_comunes") {
+        tracks.push("COMUN");
+      } else if (state.studyMode === "solo_estaciones") {
+        tracks.push("COMUN", "AE");
+      } else if (state.studyMode === "solo_circulacion") {
+        tracks.push("COMUN", "JC");
+      } else {
+        tracks.push("COMUN", "AE", "JC");
+      }
+      return tracks;
+    }
+
+    function getDailyTimeAllocation() {
+      const total = state.dailyMinutes || 60;
+      if (state.a2Passed) {
+        return { a2: 0, fgv: total, summary: `100% FGV (${total} min)` };
+      }
+      let ratioA2 = 0.5;
+      if (state.a2Intensive) ratioA2 = 0.75;
+      else if (state.a2Level === "cero") ratioA2 = 0.55;
+      else if (state.a2Level === "repaso") ratioA2 = 0.35;
+
+      const a2 = Math.round((total * ratioA2) / 5) * 5;
+      const fgv = Math.max(0, total - a2);
+      return { a2, fgv, summary: `${a2} min Val A2 + ${fgv} min FGV` };
+    }
+
+    function daysUntil(iso) {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const target = new Date(iso + "T00:00:00");
+      return Math.max(1, Math.ceil((target - now) / 86400000));
+    }
+
+    function fmtDate(iso) {
+      const d = new Date(iso + "T00:00:00");
+      return d.toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function refreshRibbonAndHeader() {
+      const alloc = getDailyTimeAllocation();
+      const activeTracks = getActiveTracks();
+      const relevantLessons = LESSONS.filter(l => activeTracks.includes(l.track) || (l.track === "A2" && state.a2Passed));
+      const doneCount = relevantLessons.filter(l => state.validatedLessons.includes(l.id) || (l.track === "A2" && state.a2Passed)).length;
+      const pct = Math.round((doneCount / Math.max(1, relevantLessons.length)) * 100);
+
+      document.getElementById("header-progress-pill").textContent = `${pct}% Completado`;
+      document.getElementById("header-sub-info").textContent =
+        `${state.dailyMinutes} min/día · ${state.timeSlot} · Hoy: ${state.todayStudiedMinutes} / ${state.dailyMinutes} min`;
+      document.getElementById("quick-mode-sel").value = state.studyMode;
+
+      // 1. Valenciano A2
+      const tagA2 = document.getElementById("tag-a2-status");
+      if (state.a2Passed) {
+        tagA2.textContent = "✅ Superado";
+        tagA2.className = "text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300";
+        document.getElementById("txt-a2-days").textContent = "Certificado A2 Superado";
+      } else {
+        tagA2.textContent = state.a2Intensive ? "🔥 Intensivo 75%" : "JQCV / EOI";
+        tagA2.className = state.a2Intensive
+          ? "text-[11px] font-bold px-2 py-0.5 rounded-md bg-red-100 text-red-700 border border-red-200"
+          : "text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-teal-200 text-teal-700";
+        document.getElementById("txt-a2-days").textContent = `${daysUntil(state.a2Date)} días · ${fmtDate(state.a2Date)}`;
+      }
+      document.getElementById("txt-a2-sub").textContent = `Reparto: ${alloc.summary}`;
+
+      const btnIntA2 = document.getElementById("btn-int-a2");
+      const btnPassA2 = document.getElementById("btn-pass-a2");
+      btnIntA2.style.display = state.a2Passed ? "none" : "inline-block";
+      btnIntA2.className = state.a2Intensive
+        ? "flex-1 py-1.5 px-2 rounded-lg text-xs font-extrabold border border-fgvred bg-fgvred text-white transition"
+        : "flex-1 py-1.5 px-2 rounded-lg text-xs font-extrabold border border-slate-300 bg-white text-navy hover:bg-slate-50 transition";
+      btnIntA2.textContent = state.a2Intensive ? "🔥 Intensivo A2 ACTIVO" : "🔥 Intensivo A2";
+
+      btnPassA2.className = state.a2Passed
+        ? "flex-1 py-1.5 px-2 rounded-lg text-xs font-extrabold border border-emerald-600 bg-emerald-600 text-white transition"
+        : "flex-1 py-1.5 px-2 rounded-lg text-xs font-extrabold border border-slate-300 bg-white text-navy hover:bg-slate-50 transition";
+      btnPassA2.textContent = state.a2Passed ? "✅ A2 Superado (100% FGV)" : "✅ A2 Superado";
+
+      // 2. Agente de Estaciones
+      const aeActive = state.studyMode !== "solo_circulacion" && state.studyMode !== "solo_comunes";
+      document.getElementById("tag-ae-status").textContent = aeActive ? "En plan activo" : "En pausa";
+      document.getElementById("txt-ae-days").textContent = `${daysUntil(state.aeDate)} días · ${fmtDate(state.aeDate)}`;
+      document.getElementById("txt-ae-sub").textContent =
+        state.studyMode === "solo_comunes" ? "Actualmente estudiando Tronco Común" : "Común + Específico Estaciones";
+      const btnPrioAe = document.getElementById("btn-prio-ae");
+      btnPrioAe.className = state.fgvPriority === "ae"
+        ? "flex-1 py-1.5 px-2 rounded-lg text-xs font-extrabold border border-fgvred bg-fgvred text-white transition"
+        : "flex-1 py-1.5 px-2 rounded-lg text-xs font-extrabold border border-slate-300 bg-white text-navy hover:bg-slate-50 transition";
+      btnPrioAe.textContent = state.fgvPriority === "ae" ? "🔥 Priorizando Estaciones" : "🔥 Priorizar Estaciones";
+
+      // 3. Jefe/a de Circulación
+      const jcActive = state.studyMode !== "solo_estaciones" && state.studyMode !== "solo_comunes";
+      document.getElementById("tag-jc-status").textContent = jcActive ? "En plan activo" : "En pausa";
+      document.getElementById("txt-jc-days").textContent = `${daysUntil(state.jcDate)} días · ${fmtDate(state.jcDate)}`;
+      document.getElementById("txt-jc-sub").textContent =
+        state.studyMode === "solo_comunes" ? "Actualmente estudiando Tronco Común" : "Común + Reglamento Orden 3/2022";
+      const btnPrioJc = document.getElementById("btn-prio-jc");
+      btnPrioJc.className = state.fgvPriority === "jc"
+        ? "flex-1 py-1.5 px-2 rounded-lg text-xs font-extrabold border border-indigo-600 bg-indigo-600 text-white transition"
+        : "flex-1 py-1.5 px-2 rounded-lg text-xs font-extrabold border border-slate-300 bg-white text-navy hover:bg-slate-50 transition";
+      btnPrioJc.textContent = state.fgvPriority === "jc" ? "🔥 Priorizando Circulación" : "🔥 Priorizar Circulación";
+
+      document.getElementById("pm-today-lbl").textContent = `Hoy: ${state.todayStudiedMinutes} / ${state.dailyMinutes} min`;
+    }
+
+    function changeStudyModeQuick(mode) {
+      state.studyMode = mode;
+      saveState(true);
+      recalculateAll();
+      showToast("🔄 Modalidad actualizada y calendario recalculado.");
+    }
+
+    function toggleIntensiveA2() {
+      state.a2Intensive = !state.a2Intensive;
+      if (state.a2Intensive) state.a2Passed = false;
+      saveState(true);
+      recalculateAll();
+      showToast(state.a2Intensive ? "🔥 Modo Intensivo A2 activado (75% Val A2 / 25% FGV)." : "Reparto normal restaurado.");
+    }
+
+    function togglePassedA2() {
+      state.a2Passed = !state.a2Passed;
+      if (state.a2Passed) {
+        state.a2Intensive = false;
+        state.a2Level = "aprobado";
+      } else if (state.a2Level === "aprobado") {
+        state.a2Level = "base";
+      }
+      saveState(true);
+      recalculateAll();
+      showToast(state.a2Passed ? "🎉 ¡Valenciano A2 marcado como superado! 100% del tiempo pasa a FGV." : "Valenciano A2 reactivado en el plan.");
+    }
+
+    function togglePriorityFgv(which) {
+      state.fgvPriority = state.fgvPriority === which ? "none" : which;
+      if (state.fgvPriority === "ae" && state.studyMode === "solo_circulacion") state.studyMode = "combinado_comun";
+      if (state.fgvPriority === "jc" && state.studyMode === "solo_estaciones") state.studyMode = "combinado_comun";
+      saveState(true);
+      recalculateAll();
+      showToast(state.fgvPriority === "none" ? "Prioridad equilibrada entre puestos." : `🔥 Priorizando ${which === "ae" ? "Agente de Estaciones" : "Jefe/a de Circulación"}.`);
+    }
+
+    // =========================================================================
+    // 6. PESTAÑA 1: PLAN SEMANAL CON TAREAS PULSABLES (ABRE FICHA + PDFs)
+    // =========================================================================
+
+    function setWeekDayStatus(dayNum, status) {
+      const key = String(dayNum);
+      if (state.weekDayStates[key] === status) {
+        delete state.weekDayStates[key];
+      } else {
+        state.weekDayStates[key] = status;
+        if (status === "done") showToast("✅ ¡Sesión del día completada!");
+        if (status === "skipped") showToast("⏭️ Día libre marcado. Tus lecciones pasan al siguiente día hábil sin acumularse.");
+      }
+      saveState(true);
+      renderWeeklyPlan();
+    }
+
+    function resetWeekStatus() {
+      state.weekDayStates = {};
+      saveState(true);
+      renderWeeklyPlan();
+      showToast("🔄 Semana reiniciada.");
+    }
+
+    function buildFgvPendingQueue() {
+      const pendComun = LESSONS.filter(l => l.track === "COMUN" && !state.validatedLessons.includes(l.id));
+      const pendAe = LESSONS.filter(l => l.track === "AE" && !state.validatedLessons.includes(l.id));
+      const pendJc = LESSONS.filter(l => l.track === "JC" && !state.validatedLessons.includes(l.id));
+
+      if (state.studyMode === "solo_comunes") return pendComun;
+      if (state.studyMode === "solo_estaciones") return [...pendComun, ...pendAe];
+      if (state.studyMode === "solo_circulacion") return [...pendComun, ...pendJc];
+
+      const queue = [];
+      if (state.studyMode === "combinado_comun") {
+        queue.push(...pendComun);
+      }
+      const firstSpec = state.fgvPriority === "jc" ? pendJc : pendAe;
+      const secondSpec = state.fgvPriority === "jc" ? pendAe : pendJc;
+      const maxLen = Math.max(firstSpec.length, secondSpec.length);
+      for (let i = 0; i < maxLen; i++) {
+        if (firstSpec[i]) queue.push(firstSpec[i]);
+        if (secondSpec[i]) queue.push(secondSpec[i]);
+      }
+      if (state.studyMode === "combinado_completo") {
+        const mixed = [];
+        const mLen = Math.max(pendComun.length, queue.length);
+        for (let i = 0; i < mLen; i++) {
+          if (pendComun[i]) mixed.push(pendComun[i]);
+          if (queue[i]) mixed.push(queue[i]);
+        }
+        return mixed;
+      }
+      return queue;
+    }
+
+    function renderWeeklyPlan() {
+      const modeNames = {
+        combinado_comun: "Combinado Inteligente (Común unificado + Específicos)",
+        combinado_completo: "Planificación Completa (Las 2 oposiciones + Val A2)",
+        solo_comunes: "Solo Tronco Común (+ Valenciano A2)",
+        solo_estaciones: "Solo Agente de Estaciones (+ Valenciano A2)",
+        solo_circulacion: "Solo Jefe/a de Circulación (+ Valenciano A2)"
+      };
+      document.getElementById("plan-hero-title").textContent = `Plan Semanal: ${modeNames[state.studyMode]}`;
+      document.getElementById("plan-hero-sub").textContent =
+        `${state.dailyMinutes} min/día · ${state.timeSlot} · Pulsa cualquier bloque del día para abrir su ficha, PDFs originales y flashcards.`;
+
+      const days = [
+        { n: 1, name: "Lunes" },
+        { n: 2, name: "Martes" },
+        { n: 3, name: "Miércoles" },
+        { n: 4, name: "Jueves" },
+        { n: 5, name: "Viernes" },
+        { n: 6, name: "Sábado" },
+        { n: 0, name: "Domingo" }
+      ];
+
+      const alloc = getDailyTimeAllocation();
+      const pendA2 = LESSONS.filter(l => l.track === "A2" && !state.validatedLessons.includes(l.id));
+      const pendFgv = buildFgvPendingQueue();
+
+      let ptrA2 = 0;
+      let ptrFgv = 0;
+
+      document.getElementById("weekly-grid").innerHTML = days.map(d => {
+        const isConfiguredDay = state.activeDays.includes(d.n);
+        const dayState = state.weekDayStates[String(d.n)] || "pending";
+
+        if (!isConfiguredDay) {
+          return `
+            <article class="rounded-2xl p-4 bg-slate-100/80 border border-dashed border-slate-300 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <strong class="text-slate-600">${d.name}</strong>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-500">Descanso semanal</span>
+                </div>
+                <p class="text-xs text-slate-500">Día libre configurado. Sin carga de estudio.</p>
+              </div>
+            </article>
+          `;
+        }
+
+        if (dayState === "skipped") {
+          return `
+            <article class="rounded-2xl p-4 bg-amber-50 border border-amber-300 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <strong class="text-amber-800">${d.name}</strong>
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300">⏭️ Día saltado</span>
+                </div>
+                <p class="text-xs text-amber-900/80">
+                  Día libre puntual. Tus lecciones han avanzado al siguiente día hábil sin acumularse.
+                </p>
+              </div>
+              <button onclick="setWeekDayStatus(${d.n}, 'skipped')" class="w-full py-2 px-3 rounded-xl border border-amber-400 bg-white hover:bg-amber-100 text-amber-900 text-xs font-extrabold transition">
+                ↩️ Reactivar este día
+              </button>
+            </article>
+          `;
+        }
+
+        const lessonA2 = pendA2.length > 0 ? pendA2[ptrA2 % pendA2.length] : LESSONS.find(l => l.track === "A2");
+        const lessonFgv = pendFgv.length > 0 ? pendFgv[ptrFgv % pendFgv.length] : LESSONS.find(l => l.track === "COMUN");
+        if (alloc.a2 > 0) ptrA2++;
+        if (alloc.fgv > 0) ptrFgv++;
+
+        const isDone = dayState === "done";
+        const fgvBadge = lessonFgv
+          ? (lessonFgv.track === "COMUN" ? "🔗 Común" : (lessonFgv.track === "AE" ? "🚉 Estaciones" : "🚦 Circulación"))
+          : "🚇 FGV";
+
+        const fgvCardClasses = lessonFgv && lessonFgv.track === "JC"
+          ? "bg-indigo-50/90 hover:bg-indigo-100/90 border-indigo-200 hover:border-indigo-400"
+          : "bg-red-50/90 hover:bg-red-100/90 border-red-200 hover:border-red-400";
+
+        const fgvTitleColor = lessonFgv && lessonFgv.track === "JC" ? "text-indigo-800" : "text-fgvred-dark";
+
+        return `
+          <article class="rounded-2xl p-3.5 border shadow-sm flex flex-col justify-between gap-3 transition ${isDone ? "bg-emerald-50/70 border-emerald-300" : "bg-white border-slate-200"}">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <strong class="text-base font-extrabold text-navy-dark">${d.name}</strong>
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg ${isDone ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-slate-100 text-slate-700 border border-slate-200"}">
+                  ${state.dailyMinutes} min
+                </span>
+              </div>
+
+              ${alloc.a2 > 0 && lessonA2 ? `
+                <button type="button" onclick="openLessonModal('${lessonA2.id}')" class="w-full text-left rounded-xl p-2.5 bg-teal-50/90 hover:bg-teal-100/90 border border-teal-200 hover:border-teal-400 active:scale-[0.99] transition group cursor-pointer">
+                  <div class="flex items-center justify-between gap-1 text-[11px] font-extrabold text-teal-800">
+                    <span>🗣️ ${alloc.a2} min · Valenciano A2</span>
+                    <span class="underline group-hover:translate-x-0.5 transition-transform">Abrir PDFs →</span>
+                  </div>
+                  <div class="text-xs font-bold text-navy-dark mt-1 leading-snug">
+                    ${lessonA2.title}
+                  </div>
+                  <div class="mt-1.5 flex flex-wrap gap-1">
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/80 text-teal-800 border border-teal-200">
+                      📎 ${lessonA2.resources.length} recursos + 2 cards
+                    </span>
+                  </div>
+                </button>
+              ` : ""}
+
+              ${alloc.fgv > 0 && lessonFgv ? `
+                <button type="button" onclick="openLessonModal('${lessonFgv.id}')" class="w-full text-left rounded-xl p-2.5 border active:scale-[0.99] transition group cursor-pointer ${fgvCardClasses}">
+                  <div class="flex items-center justify-between gap-1 text-[11px] font-extrabold ${fgvTitleColor}">
+                    <span>${fgvBadge} · ${alloc.fgv} min</span>
+                    <span class="underline group-hover:translate-x-0.5 transition-transform">Abrir PDFs →</span>
+                  </div>
+                  <div class="text-xs font-bold text-navy-dark mt-1 leading-snug">
+                    ${lessonFgv.code}: ${lessonFgv.title}
+                  </div>
+                  <div class="mt-1.5 flex flex-wrap gap-1">
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/80 text-slate-700 border border-slate-200">
+                      📎 ${lessonFgv.resources.length} enlaces PDF/UGT + 2 cards
+                    </span>
+                  </div>
+                </button>
+              ` : ""}
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-100">
+              <button onclick="setWeekDayStatus(${d.n}, 'done')" class="py-2 px-2 rounded-xl text-xs font-extrabold text-white transition ${isDone ? "bg-teal-600 hover:bg-teal-700" : "bg-navy hover:bg-navy-dark"}">
+                ${isDone ? "✅ Hecho" : "✅ Marcar hecho"}
+              </button>
+              <button onclick="setWeekDayStatus(${d.n}, 'skipped')" class="py-2 px-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
+                ⏭️ Saltar día
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 7. PESTAÑA 2: ESTUDIO Y FLASHCARDS (18 LECCIONES + PDFs ORIGINALES)
+    // =========================================================================
+
+    function setStudyFilter(f) {
+      state.studyFilter = f;
+      saveState(false);
+      renderStudyPanel();
+    }
+
+    function getRecommendedDateForLesson(lesson) {
+      const sameTrack = LESSONS.filter(l => l.track === lesson.track);
+      const idx = sameTrack.findIndex(l => l.id === lesson.id);
+      let goalIso = state.aeDate;
+      if (lesson.track === "A2") goalIso = state.a2Date;
+      else if (lesson.track === "JC") goalIso = state.jcDate;
+      else if (lesson.track === "COMUN") goalIso = state.aeDate < state.jcDate ? state.aeDate : state.jcDate;
+
+      const now = new Date();
+      const target = new Date(goalIso + "T00:00:00");
+      const span = Math.max(86400000, target - now) * 0.85;
+      const dt = new Date(now.getTime() + (span / Math.max(1, sameTrack.length)) * (idx + 1));
+      return dt.toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "2-digit" });
+    }
+
+    function toggleLessonValidated(id) {
+      const idx = state.validatedLessons.indexOf(id);
+      if (idx === -1) {
+        state.validatedLessons.push(id);
+        showToast("✅ ¡Lección validada!");
+      } else {
+        state.validatedLessons.splice(idx, 1);
+        showToast("🔄 Lección desvalidada para repetir.");
+      }
+      saveState(true);
+      recalculateAll();
+      if (openedLessonId === id) syncLessonModalBtn(id);
+    }
+
+    function askResetAllLessons() {
+      openConfirmModal(
+        "¿Desvalidar todas las lecciones?",
+        "Todas las lecciones volverán a estado pendiente para que puedas dar una segunda vuelta completa.",
+        () => {
+          state.validatedLessons = [];
+          saveState(true);
+          recalculateAll();
+          showToast("🔄 Validaciones reiniciadas para nueva vuelta.");
+        }
+      );
+    }
+
+    function renderStudyPanel() {
+      const updateBar = (track, txtId, barId) => {
+        const list = LESSONS.filter(l => l.track === track);
+        const done = list.filter(l => state.validatedLessons.includes(l.id) || (track === "A2" && state.a2Passed)).length;
+        const pct = Math.round((done / list.length) * 100);
+        document.getElementById(txtId).textContent = `${done} / ${list.length} (${pct}%)`;
+        document.getElementById(barId).style.width = `${pct}%`;
+      };
+      updateBar("COMUN", "prog-comun-txt", "prog-comun-bar");
+      updateBar("A2", "prog-a2-txt", "prog-a2-bar");
+      updateBar("AE", "prog-ae-txt", "prog-ae-bar");
+      updateBar("JC", "prog-jc-txt", "prog-jc-bar");
+
+      document.querySelectorAll("#study-filter-bar .filter-btn").forEach(b => {
+        if (b.dataset.f === state.studyFilter) {
+          b.className = "filter-btn px-3 py-1.5 rounded-full text-xs font-bold border border-navy bg-navy text-white transition";
+        } else {
+          b.className = "filter-btn px-3 py-1.5 rounded-full text-xs font-bold border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 transition";
+        }
+      });
+
+      const activeTracks = getActiveTracks();
+      const filtered = LESSONS.filter(l => {
+        if (state.studyFilter === "active_mode") return activeTracks.includes(l.track);
+        if (state.studyFilter === "ALL") return true;
+        return l.track === state.studyFilter;
+      });
+
+      const trackBadgeMap = {
+        COMUN: { cls: "bg-amber-50 text-amber-800 border-amber-200", txt: "🔗 Tronco Común" },
+        AE: { cls: "bg-red-50 text-fgvred-dark border-red-200", txt: "🚉 Agente Estaciones" },
+        JC: { cls: "bg-indigo-50 text-indigo-800 border-indigo-200", txt: "🚦 Jefe/a Circulación" },
+        A2: { cls: "bg-teal-50 text-teal-800 border-teal-200", txt: "🗣️ Valenciano A2" }
+      };
+
+      document.getElementById("lessons-grid").innerHTML = filtered.map(l => {
+        const done = state.validatedLessons.includes(l.id) || (l.track === "A2" && state.a2Passed);
+        const tb = trackBadgeMap[l.track];
+
+        return `
+          <article id="lesson-card-${l.id}" class="rounded-2xl p-4 border shadow-sm flex flex-col justify-between gap-3 transition ${done ? "bg-emerald-50/70 border-emerald-300" : "bg-white border-slate-200"}">
+            <div>
+              <div class="flex items-center justify-between gap-1.5 flex-wrap mb-2">
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border ${tb.cls}">${tb.txt} · ${l.code}</span>
+                <span class="text-xs font-bold text-slate-500">Obj: ${getRecommendedDateForLesson(l)}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-navy-dark mb-1.5 leading-snug">${l.title}</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">${l.summary}</p>
+
+              <!-- Recursos originales directos en tarjeta -->
+              <div class="flex flex-wrap gap-1.5 mt-2.5">
+                ${l.resources.slice(0, 4).map(r => `
+                  <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold px-2 py-1 rounded-lg border transition inline-flex items-center gap-1 ${getResBadgeStyle(r.type)}">
+                    <span>[${r.type}]</span><span>${r.label}</span><span>↗</span>
+                  </a>
+                `).join("")}
+                ${l.resources.length > 4 ? `
+                  <button onclick="openLessonModal('${l.id}')" class="text-[11px] font-extrabold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300">
+                    +${l.resources.length - 4} más...
+                  </button>
+                ` : ""}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-100">
+              <button onclick="openLessonModal('${l.id}')" class="py-2 px-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-navy text-xs font-bold transition">
+                📖 Ficha + 2 Cards
+              </button>
+              <button onclick="toggleLessonValidated('${l.id}')" class="py-2 px-2.5 rounded-xl text-xs font-extrabold transition ${done ? "bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300" : "bg-teal-600 hover:bg-teal-700 text-white"}">
+                ${done ? "🔄 Desvalidar" : "✓ Validar"}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    let openedLessonId = null;
+
+    function openLessonModal(id) {
+      const l = LESSONS.find(x => x.id === id);
+      if (!l) return;
+      openedLessonId = id;
+
+      document.getElementById("lm-sub").textContent = `${l.code} · Fecha recomendada: ${getRecommendedDateForLesson(l)}`;
+      document.getElementById("lm-title").textContent = l.title;
+
+      const jumpBtn = document.getElementById("lm-jump-btn");
+      jumpBtn.onclick = () => {
+        closeLessonModal();
+        state.studyFilter = "ALL";
+        switchTab("estudio");
+        setTimeout(() => {
+          const cardEl = document.getElementById("lesson-card-" + id);
+          if (cardEl) {
+            cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            cardEl.classList.add("ring-4", "ring-amber-400");
+            setTimeout(() => cardEl.classList.remove("ring-4", "ring-amber-400"), 1800);
+          }
+        }, 120);
+      };
+
+      document.getElementById("lm-body").innerHTML = `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs sm:text-sm text-slate-700">
+          ${l.summary}
+        </div>
+
+        <!-- BLOQUE DESTACADO: TODOS LOS PDFs ORIGINALES Y ENLACES DIRECTOS DE ESTE TEMA -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5">
+          <h4 class="text-xs font-extrabold uppercase tracking-wide text-indigo-900 mb-2">
+            📎 PDFs Originales (BOE / DOGV / FGV) y Recursos Directos del Curso UGT (${l.resources.length})
+          </h4>
+          <div class="flex flex-wrap gap-2">
+            ${l.resources.map(r => `
+              <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold px-2.5 py-1.5 rounded-xl border shadow-xs transition inline-flex items-center gap-1.5 ${getResBadgeStyle(r.type)}">
+                <span class="font-extrabold">[${r.type}]</span>
+                <span>${r.label}</span>
+                <span>↗</span>
+              </a>
+            `).join("")}
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wide text-navy mb-2">Puntos clave de estudio</h4>
+          <ul class="flex flex-col gap-2 text-xs sm:text-sm text-slate-700">
+            ${l.bullets.map(b => `<li class="pl-4 relative before:content-['•'] before:absolute before:left-1 before:text-fgvred before:font-extrabold">${b}</li>`).join("")}
+          </ul>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs sm:text-sm font-bold text-amber-900">
+          💡 ${l.tip}
+        </div>
+
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wide text-navy mb-2">⚡ 2 Flashcards Interactivas (Toca cada tarjeta para voltear)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${l.cards.map((c, i) => `
+              <div onclick="flipCard(this, '${c.q.replace(/'/g, "\\'")}', '${c.a.replace(/'/g, "\\'")}', ${i + 1})" class="rounded-2xl p-4 min-h-[126px] bg-navy text-white border-2 border-sky-400 flex flex-col items-center justify-center text-center cursor-pointer select-none active:scale-95 transition">
+                <span class="text-[11px] uppercase text-amber-200 font-extrabold mb-1">Tarjeta ${i + 1} · Pregunta</span>
+                <p class="text-xs sm:text-sm font-bold">${c.q}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      syncLessonModalBtn(id);
+      const modal = document.getElementById("lesson-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function flipCard(el, q, a, num) {
+      if (el.classList.contains("bg-navy")) {
+        el.className = "rounded-2xl p-4 min-h-[126px] bg-teal-600 text-white border-2 border-teal-200 flex flex-col items-center justify-center text-center cursor-pointer select-none active:scale-95 transition";
+        el.innerHTML = `<span class="text-[11px] uppercase text-teal-100 font-extrabold mb-1">Respuesta</span><p class="text-xs sm:text-sm font-extrabold">${a}</p>`;
+      } else {
+        el.className = "rounded-2xl p-4 min-h-[126px] bg-navy text-white border-2 border-sky-400 flex flex-col items-center justify-center text-center cursor-pointer select-none active:scale-95 transition";
+        el.innerHTML = `<span class="text-[11px] uppercase text-amber-200 font-extrabold mb-1">Tarjeta ${num} · Pregunta</span><p class="text-xs sm:text-sm font-bold">${q}</p>`;
+      }
+    }
+
+    function syncLessonModalBtn(id) {
+      const done = state.validatedLessons.includes(id);
+      const btn = document.getElementById("lm-val-btn");
+      btn.onclick = () => toggleLessonValidated(id);
+      if (done) {
+        btn.className = "px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs sm:text-sm font-extrabold transition";
+        btn.textContent = "🔄 Desvalidar lección";
+      } else {
+        btn.className = "px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold transition";
+        btn.textContent = "✓ Validar lección";
+      }
+    }
+
+    function closeLessonModal() {
+      const modal = document.getElementById("lesson-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      openedLessonId = null;
+    }
+
+    // =========================================================================
+    // 8. PESTAÑA 3: TEMARIO Y PDFs OFICIALES + DOSSIER MARKDOWN
+    // =========================================================================
+
+    function renderTemarioTab() {
+      document.getElementById("boe-pdfs-grid").innerHTML = DIRECT_BOE_PDFS.map(p => `
+        <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="rounded-xl p-3.5 border border-red-200 bg-red-50/40 hover:bg-red-50 hover:border-red-400 transition flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-fgvred text-white">${p.tag}</span>
+              <span class="text-fgvred font-extrabold">↗</span>
+            </div>
+            <h3 class="text-sm font-extrabold text-navy-dark">${p.title}</h3>
+            <p class="text-xs text-slate-600 mt-1">${p.desc}</p>
+          </div>
+        </a>
+      `).join("");
+
+      document.getElementById("metro-lines-pdfs").innerHTML = METRO_LINES_PDFS.map(m => `
+        <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-navy hover:text-white text-xs font-bold transition">
+          📄 ${m.label} ↗
+        </a>
+      `).join("");
+
+      document.getElementById("ugt-sections-grid").innerHTML = UGT_COURSE_SECTIONS.map(s => `
+        <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="rounded-2xl p-4 bg-white border border-slate-200 hover:border-indigo-400 shadow-sm transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200">${s.tag}</span>
+              <span class="text-indigo-600 font-extrabold">↗</span>
+            </div>
+            <h3 class="text-sm font-extrabold text-navy-dark mb-1">${s.title}</h3>
+            <p class="text-xs text-slate-600">${s.desc}</p>
+          </div>
+        </a>
+      `).join("");
+
+      document.getElementById("official-links-grid").innerHTML = OFFICIAL_PORTALS.map(p => `
+        <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="rounded-2xl p-4 bg-white border border-slate-200 hover:border-teal-400 shadow-sm transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200">${p.tag}</span>
+              <span class="text-teal-600 font-extrabold">↗</span>
+            </div>
+            <h3 class="text-sm font-extrabold text-navy-dark mb-1">${p.title}</h3>
+            <p class="text-xs text-slate-600">${p.desc}</p>
+          </div>
+        </a>
+      `).join("");
+    }
+
+    function downloadMarkdownDossier() {
+      let md = `# DOSSIER DE ESTUDIO Y ENLACES OFICIALES — NURIA\n## Agente de Estaciones + Jefe/a de Circulación FGV + Valenciano A2\n\n`;
+      LESSONS.forEach(l => {
+        const mark = state.validatedLessons.includes(l.id) ? "x" : " ";
+        md += `### [${mark}] [${l.track}] ${l.code} — ${l.title}\n${l.summary}\n`;
+        l.bullets.forEach(b => { md += `- ${b.replace(/<[^>]*>/g, "")}\n`; });
+        md += `> ${l.tip}\n`;
+        if (l.resources && l.resources.length) {
+          md += `**Documentos y enlaces directos:**\n`;
+          l.resources.forEach(r => { md += `- [${r.type}] ${r.label}: ${r.url}\n`; });
+        }
+        md += `\n`;
+      });
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Dossier_FGV_Estaciones_Circulacion_A2_Nuria.md";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("📥 Dossier Markdown con todos los enlaces descargado.");
+    }
+
+    // =========================================================================
+    // 9. PESTAÑA 4: TESTS Y SIMULACROS (+0.50 / -0.25)
+    // =========================================================================
+
+    function getAllTestDecks() {
+      const failedDeck = {
+        id: "TD_FAILED",
+        track: "REP",
+        title: `Repasar Mis Preguntas Falladas (${state.failedQuestions.length})`,
+        desc: "Recopila automáticamente las preguntas que has fallado para volver a practicarlas.",
+        questions: state.failedQuestions
+      };
+      return [...TEST_DECKS, failedDeck];
+    }
+
+    function toggleTestValidated(id) {
+      const idx = state.validatedTests.indexOf(id);
+      if (idx === -1) {
+        state.validatedTests.push(id);
+        showToast("✅ Test validado.");
+      } else {
+        state.validatedTests.splice(idx, 1);
+        showToast("🔄 Test desvalidado.");
+      }
+      saveState(true);
+      renderTestsPanel();
+    }
+
+    function askResetAllTests() {
+      openConfirmModal(
+        "¿Desvalidar / reiniciar todos los tests?",
+        "Todos los tests volverán a estado pendiente para repetir baterías en una segunda vuelta.",
+        () => {
+          state.validatedTests = [];
+          saveState(true);
+          renderTestsPanel();
+          showToast("🔄 Todos los tests desvalidados.");
+        }
+      );
+    }
+
+    function renderTestsPanel() {
+      const decks = getAllTestDecks();
+      const badgeMap = {
+        COMUN: { cls: "bg-amber-50 text-amber-800 border-amber-200", txt: "🔗 Tronco Común" },
+        JC: { cls: "bg-indigo-50 text-indigo-800 border-indigo-200", txt: "🚦 Jefe/a Circulación" },
+        AE: { cls: "bg-red-50 text-fgvred-dark border-red-200", txt: "🚉 Agente Estaciones" },
+        A2: { cls: "bg-teal-50 text-teal-800 border-teal-200", txt: "🗣️ Valenciano A2" },
+        REP: { cls: "bg-slate-100 text-slate-700 border-slate-300", txt: "♻️ Repaso Fallos" }
+      };
+
+      document.getElementById("test-decks-grid").innerHTML = decks.map(d => {
+        const done = state.validatedTests.includes(d.id);
+        const sc = state.testScores[d.id];
+        const count = d.questions.length;
+        const bm = badgeMap[d.track];
+
+        return `
+          <article class="rounded-2xl p-4 border shadow-sm flex flex-col justify-between gap-3 ${done ? "bg-emerald-50/70 border-emerald-300" : "bg-white border-slate-200"}">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border ${bm.cls}">${bm.txt}</span>
+                <span class="text-xs font-bold text-slate-500">${count} preguntas</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-navy-dark mb-1">${d.title}</h3>
+              <p class="text-xs text-slate-600 mb-2">${d.desc}</p>
+              ${sc ? `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold">
+                  Nota: <span class="${sc.passed ? "text-teal-700" : "text-fgvred"}">${sc.label}</span>
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+              <button ${count === 0 ? "disabled" : ""} onclick="startDeckById('${d.id}')" class="py-2 px-2.5 rounded-xl bg-fgvred hover:bg-fgvred-dark disabled:opacity-40 text-white text-xs font-extrabold transition">
+                ▶ ${sc ? "Repetir" : "Empezar"}
+              </button>
+              <button ${count === 0 ? "disabled" : ""} onclick="toggleTestValidated('${d.id}')" class="py-2 px-2.5 rounded-xl disabled:opacity-40 text-xs font-extrabold transition ${done ? "bg-amber-50 text-amber-800 border border-amber-300" : "bg-teal-600 hover:bg-teal-700 text-white"}">
+                ${done ? "🔄 Desvalidar" : "✓ Validar"}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      document.getElementById("ugt-quizzes-links").innerHTML = UGT_QUIZ_SHORTCUTS.map(q => `
+        <a href="${q.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-600 hover:text-white transition">
+          📝 ${q.label} ↗
+        </a>
+      `).join("");
+    }
+
+    let currentQuiz = null;
+    let qIdx = 0;
+    let qPicks = [];
+    let quizTimer = null;
+    let quizSecLeft = 0;
+
+    function startTimedMixedMock() {
+      const pool = TEST_DECKS.flatMap(d => d.questions);
+      const sample = [...pool].sort(() => Math.random() - 0.5).slice(0, 10);
+      openQuiz({
+        id: "TD_MOCK",
+        track: "JC",
+        title: "Simulacro Mixto Cronometrado (10 preguntas · 12 min)",
+        questions: sample
+      }, true);
+    }
+
+    function startDeckById(id) {
+      const d = getAllTestDecks().find(x => x.id === id);
+      if (!d || d.questions.length === 0) return;
+      openQuiz(d, false);
+    }
+
+    function openQuiz(deck, timed) {
+      clearInterval(quizTimer);
+      currentQuiz = deck;
+      qIdx = 0;
+      qPicks = new Array(deck.questions.length).fill(null);
+
+      document.getElementById("qr-badge").textContent =
+        deck.track === "A2" ? "Test Valenciano A2 (Sin penalización)" : "Baremo FGV (+0,50 acierto / -0,25 error)";
+      document.getElementById("qr-title").textContent = deck.title;
+
+      const tEl = document.getElementById("qr-timer");
+      if (timed) {
+        quizSecLeft = 12 * 60;
+        tEl.classList.remove("hidden");
+        tEl.textContent = "⏱ 12:00";
+        quizTimer = setInterval(() => {
+          quizSecLeft--;
+          const m = String(Math.floor(quizSecLeft / 60)).padStart(2, "0");
+          const s = String(quizSecLeft % 60).padStart(2, "0");
+          tEl.textContent = `⏱ ${m}:${s}`;
+          if (quizSecLeft <= 0) {
+            clearInterval(quizTimer);
+            gradeQuiz();
+          }
+        }, 1000);
+      } else {
+        tEl.classList.add("hidden");
+      }
+
+      const runner = document.getElementById("quiz-runner");
+      runner.classList.remove("hidden");
+      runner.scrollIntoView({ behavior: "smooth", block: "start" });
+      renderQuizStep();
+    }
+
+    function closeQuizRunner() {
+      clearInterval(quizTimer);
+      document.getElementById("quiz-runner").classList.add("hidden");
+      currentQuiz = null;
+    }
+
+    function renderQuizStep() {
+      const total = currentQuiz.questions.length;
+      const item = currentQuiz.questions[qIdx];
+      const pick = qPicks[qIdx];
+      const letters = ["A", "B", "C", "D"];
+
+      document.getElementById("qr-counter").textContent = `${qIdx + 1} / ${total}`;
+      document.getElementById("qr-body").innerHTML = `
+        <div class="flex flex-col gap-3">
+          <p class="text-sm sm:text-base font-extrabold text-navy-dark">${qIdx + 1}. ${item.q}</p>
+          <div class="flex flex-col gap-2">
+            ${item.options.map((opt, i) => `
+              <button onclick="pickAnswer(${i})" class="w-full text-left p-3.5 rounded-xl border-2 text-xs sm:text-sm flex gap-2.5 transition ${pick === i ? "border-fgvred bg-red-50 font-bold" : "border-slate-200 bg-white hover:bg-slate-50 font-semibold"}">
+                <strong class="text-fgvred">${letters[i]})</strong>
+                <span>${opt}</span>
+              </button>
+            `).join("")}
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
+            <div class="flex gap-2">
+              <button ${qIdx === 0 ? "disabled" : ""} onclick="stepQuiz(-1)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white disabled:opacity-40 text-xs font-bold">← Anterior</button>
+              <button onclick="pickAnswer(null)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">En blanco (0)</button>
+            </div>
+            ${qIdx < total - 1
+              ? `<button onclick="stepQuiz(1)" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-extrabold">Siguiente →</button>`
+              : `<button onclick="gradeQuiz()" class="px-4 py-2 rounded-xl bg-fgvred text-white text-xs font-extrabold">✓ Corregir Test</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function pickAnswer(i) {
+      qPicks[qIdx] = i;
+      renderQuizStep();
+    }
+
+    function stepQuiz(delta) {
+      qIdx = Math.max(0, Math.min(currentQuiz.questions.length - 1, qIdx + delta));
+      renderQuizStep();
+    }
+
+    function gradeQuiz() {
+      clearInterval(quizTimer);
+      let ok = 0, bad = 0, blank = 0;
+
+      currentQuiz.questions.forEach((item, i) => {
+        const p = qPicks[i];
+        if (p === null) {
+          blank++;
+        } else if (p === item.correct) {
+          ok++;
+          state.failedQuestions = state.failedQuestions.filter(f => f.q !== item.q);
+        } else {
+          bad++;
+          if (!state.failedQuestions.some(f => f.q === item.q)) {
+            state.failedQuestions.push(item);
+          }
+        }
+      });
+
+      const total = currentQuiz.questions.length;
+      const isA2 = currentQuiz.track === "A2";
+      let passed = false, label = "", eq60 = 0;
+
+      if (isA2) {
+        const pct = Math.round((ok / total) * 100);
+        passed = pct >= 60;
+        label = `${ok}/${total} aciertos (${pct}% · ${passed ? "APTO A2" : "Repasar"})`;
+      } else {
+        const raw = Math.max(0, ok * 0.5 - bad * 0.25);
+        const max = total * 0.5;
+        eq60 = max > 0 ? (raw / max) * 60 : 0;
+        passed = eq60 >= 30;
+        label = `${eq60.toFixed(2)} / 60 pts (${passed ? "APROBADO" : "Por debajo de 30"})`;
+      }
+
+      state.testScores[currentQuiz.id] = { passed, label, eq60 };
+      if (passed && !state.validatedTests.includes(currentQuiz.id)) {
+        state.validatedTests.push(currentQuiz.id);
+      }
+      saveState(true);
+      recalculateAll();
+
+      const letters = ["A", "B", "C", "D"];
+      document.getElementById("qr-body").innerHTML = `
+        <div class="flex flex-col gap-3.5">
+          <div class="p-4 rounded-2xl border-2 ${passed ? "bg-teal-50 border-teal-300" : "bg-red-50 border-red-300"}">
+            <h3 class="text-base sm:text-lg font-extrabold text-navy-dark">${label}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Aciertos: <strong>${ok}</strong> · Fallos: <strong>${bad}</strong> · En blanco: <strong>${blank}</strong>
+            </p>
+          </div>
+          <div class="flex flex-col gap-2.5">
+            ${currentQuiz.questions.map((item, i) => {
+              const p = qPicks[i];
+              const right = p === item.correct;
+              return `
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+                  <p class="text-xs sm:text-sm font-extrabold text-navy-dark mb-1">${i + 1}. ${item.q}</p>
+                  <p class="text-xs font-bold ${right ? "text-teal-700" : "text-fgvred"}">
+                    Tu respuesta: ${p === null ? "En blanco" : letters[p] + ") " + item.options[p]}
+                  </p>
+                  ${!right ? `<p class="text-xs font-bold text-teal-700">Correcta: ${letters[item.correct]}) ${item.options[item.correct]}</p>` : ""}
+                  <p class="text-xs text-slate-600 mt-1">💡 ${item.exp}</p>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <button onclick="closeQuizRunner()" class="w-full py-2.5 rounded-xl bg-navy text-white text-xs sm:text-sm font-extrabold">Cerrar corrección</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. PESTAÑA 5: CALCULADORA DE MÉRITOS Y NOTA FINAL
+    // =========================================================================
+
+    function syncMeritsWithTestAvg() {
+      const fgvScores = Object.entries(state.testScores)
+        .filter(([k]) => k !== "TD_A2_OFICIAL")
+        .map(([, v]) => v.eq60);
+      if (fgvScores.length === 0) {
+        showToast("Haz primero alguno de los tests FGV para calcular tu media.");
+        return;
+      }
+      const avg = fgvScores.reduce((a, b) => a + b, 0) / fgvScores.length;
+      document.getElementById("sl-exam").value = (Math.round(avg * 2) / 2).toFixed(1);
+      recalcMerits();
+      showToast("✨ Nota sincronizada con tu media de tests FGV.");
+    }
+
+    function recalcMerits() {
+      const exam = parseFloat(document.getElementById("sl-exam").value);
+      const months = parseInt(document.getElementById("sl-exp").value, 10);
+      const valPts = parseFloat(document.getElementById("sel-val").value);
+      const idiomasPts = parseFloat(document.getElementById("sl-idiomas").value);
+      const cursosPts = parseFloat(document.getElementById("sl-cursos").value);
+
+      const expPts = Math.min(25, Math.round((months * (25 / 60)) * 10) / 10);
+      const merits = Math.min(40, expPts + valPts + idiomasPts + cursosPts);
+      const total = exam + merits;
+
+      document.getElementById("lbl-exam").textContent = `${exam.toFixed(1)} / 60 pts`;
+      document.getElementById("lbl-exp").textContent = `${months} meses (${expPts.toFixed(1)} / 25 pts)`;
+      document.getElementById("lbl-idiomas").textContent = `${idiomasPts.toFixed(1)} / 3 pts`;
+      document.getElementById("lbl-cursos").textContent = `${cursosPts.toFixed(1)} / 6 pts`;
+
+      const out = document.getElementById("merit-total-lbl");
+      const box = document.getElementById("merit-result-card");
+
+      if (exam < 30) {
+        out.textContent = `ELIMINADA (${exam.toFixed(1)}/60)`;
+        out.className = "text-lg sm:text-xl font-extrabold text-rose-300";
+        box.className = "rounded-2xl p-5 border flex flex-col justify-between bg-red-50 border-red-200";
+        box.innerHTML = `
+          <div>
+            <span class="inline-block text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-red-100 text-fgvred-dark border border-red-200">Corte mínimo: 30,00 pts</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-navy-dark my-2">Necesitas llegar a 30 puntos en el cuestionario</h3>
+            <p class="text-xs sm:text-sm text-slate-600">En las oposiciones de FGV (Estaciones y Circulación) el examen es eliminatorio; por debajo de 30/60 no se suman los ${merits.toFixed(2)} pts de méritos.</p>
+          </div>
+          <p class="text-xs font-bold text-slate-700 mt-4">💡 Tip: Dejar en blanco las dudosas evita la resta de -0,25 puntos.</p>
+        `;
+      } else {
+        out.textContent = `${total.toFixed(2)} / 100`;
+        out.className = "text-xl font-extrabold text-teal-300";
+        box.className = "rounded-2xl p-5 border flex flex-col justify-between bg-teal-50 border-teal-200";
+        box.innerHTML = `
+          <div>
+            <span class="inline-block text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200">
+              ${total >= 65 ? "Muy competitiva Plaza Fija" : "Competitiva Bolsa Activa FGV"}
+            </span>
+            <h3 class="text-base sm:text-lg font-extrabold text-navy-dark my-2">Oposición: ${exam.toFixed(2)} + Méritos: ${merits.toFixed(2)} pts</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Superas el corte oficial y sumas tus méritos para adjudicación de plaza fija o bolsa de contratación temporal.</p>
+          </div>
+          <p class="text-xs font-bold text-slate-700 mt-4">💡 Tip: El A2 de valenciano es requisito de entrada; sacar después el B1 (+2 pts) y cursos homologados suma puntos directos.</p>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 11. MODAL NUBE JSONBIN.IO + ENLACE MÁGICO
+    // =========================================================================
+
+    function openCloudModal() {
+      document.getElementById("inp-bin-id").value = cloudCreds.binId || "";
+      document.getElementById("inp-api-key").value = cloudCreds.apiKey || "";
+      const m = document.getElementById("cloud-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeCloudModal() {
+      const m = document.getElementById("cloud-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    async function testAndPushCloud() {
+      const b = document.getElementById("inp-bin-id").value.trim();
+      const k = document.getElementById("inp-api-key").value.trim();
+      if (!b || !k) {
+        showToast("⚠️ Introduce tu Bin ID y tu API Key.");
+        return;
+      }
+      cloudCreds = { binId: b, apiKey: k };
+      localStorage.setItem(CLOUD_CREDS_KEY, JSON.stringify(cloudCreds));
+      const ok = await pullFromCloud(false);
+      if (ok) {
+        closeCloudModal();
+        showToast("☁️ ¡Sincronización verificada con JSONBin.io!");
+      }
+    }
+
+    function copyMagicLink() {
+      const b = document.getElementById("inp-bin-id").value.trim() || cloudCreds.binId;
+      const k = document.getElementById("inp-api-key").value.trim() || cloudCreds.apiKey;
+      if (!b || !k) {
+        showToast("⚠️ Rellena primero el Bin ID y la API Key.");
+        return;
+      }
+      const base = window.location.origin + window.location.pathname;
+      const magicUrl = `${base}?bin=${encodeURIComponent(b)}&key=${encodeURIComponent(k)}`;
+
+      const ta = document.createElement("textarea");
+      ta.value = magicUrl;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("📋 Enlace Mágico copiado. Pégalo en WhatsApp para abrirlo en los dispositivos de Nuria.");
+    }
+
+    function exportLocalJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Progreso_FGV_Nuria_${new Date().toISOString().split("T")[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importLocalJSON(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const obj = JSON.parse(e.target.result);
+          if (obj && Array.isArray(obj.validatedLessons)) {
+            state = { ...state, ...obj, initialized: true };
+            saveState(true);
+            recalculateAll();
+            showToast("📂 Progreso importado y sincronizado.");
+          }
+        } catch (err) {
+          showToast("⚠️ Archivo JSON no válido.");
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = "";
+    }
+
+    // =========================================================================
+    // 12. MODAL WIZARD DE RECONFIGURACIÓN
+    // =========================================================================
+
+    let wizDraft = {};
+
+    function openWizardModal() {
+      wizDraft = {
+        studyMode: state.studyMode,
+        dailyMinutes: state.dailyMinutes,
+        timeSlot: state.timeSlot,
+        activeDays: [...state.activeDays],
+        a2Level: state.a2Level,
+        a2Date: state.a2Date,
+        aeDate: state.aeDate,
+        jcDate: state.jcDate
+      };
+      syncWizChips();
+      const m = document.getElementById("wizard-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeWizardModal() {
+      const m = document.getElementById("wizard-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function setWiz(k, v) {
+      wizDraft[k] = v;
+      syncWizChips();
+    }
+
+    function toggleWizDay(d) {
+      const idx = wizDraft.activeDays.indexOf(d);
+      if (idx === -1) wizDraft.activeDays.push(d);
+      else if (wizDraft.activeDays.length > 1) wizDraft.activeDays.splice(idx, 1);
+      syncWizChips();
+    }
+
+    function setWizMonths(who, m) {
+      wizDraft[who + "Date"] = addMonthsISO(m);
+      syncWizChips();
+    }
+
+    function syncWizChips() {
+      document.querySelectorAll("#wiz-modes .wiz-chip").forEach(b => {
+        const active = b.dataset.m === wizDraft.studyMode;
+        b.className = active
+          ? "wiz-chip text-left px-3 py-2 rounded-xl border border-navy bg-navy text-white text-xs sm:text-sm font-bold"
+          : "wiz-chip text-left px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs sm:text-sm font-bold";
+      });
+      document.querySelectorAll("#wiz-mins .wiz-chip").forEach(b => {
+        const active = Number(b.dataset.v) === wizDraft.dailyMinutes;
+        b.className = active
+          ? "wiz-chip px-3 py-1.5 rounded-xl border border-navy bg-navy text-white text-xs font-bold"
+          : "wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-bold";
+      });
+      document.getElementById("wiz-slot").value = wizDraft.timeSlot;
+      document.querySelectorAll("#wiz-days .wiz-chip").forEach(b => {
+        const active = wizDraft.activeDays.includes(Number(b.dataset.d));
+        b.className = active
+          ? "wiz-chip px-3 py-1.5 rounded-xl border border-navy bg-navy text-white text-xs font-bold"
+          : "wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-bold";
+      });
+      document.querySelectorAll("#wiz-a2-lvl .wiz-chip").forEach(b => {
+        const active = b.dataset.v === wizDraft.a2Level;
+        b.className = active
+          ? "wiz-chip px-3 py-1.5 rounded-xl border border-teal-700 bg-teal-600 text-white text-xs font-bold"
+          : "wiz-chip px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-bold";
+      });
+      document.getElementById("wiz-a2-date").value = wizDraft.a2Date;
+      document.getElementById("wiz-ae-date").value = wizDraft.aeDate;
+      document.getElementById("wiz-jc-date").value = wizDraft.jcDate;
+    }
+
+    function applyWizardChanges() {
+      state = { ...state, ...wizDraft, initialized: true };
+      state.a2Passed = state.a2Level === "aprobado";
+      if (state.a2Passed) state.a2Intensive = false;
+      saveState(true);
+      closeWizardModal();
+      recalculateAll();
+      showToast("✅ Plan de Nuria guardado y recalculado.");
+    }
+
+    // =========================================================================
+    // 13. POMODORO FLOTANTE (PiP EN CHROME + WIDGET ARRASTRABLE)
+    // =========================================================================
+
+    let pomoStudyM = 25;
+    let pomoRestM = 5;
+    let pomoPhase = "STUDY";
+    let pomoSec = 25 * 60;
+    let pomoTimer = null;
+    let pipWin = null;
+    let pomoMinimized = false;
+
+    function setPomoPreset(sM, rM) {
+      clearInterval(pomoTimer);
+      pomoTimer = null;
+      pomoStudyM = sM;
+      pomoRestM = rM;
+      pomoPhase = "STUDY";
+      pomoSec = sM * 60;
+      refreshPomoUI();
+    }
+
+    function switchPomoPhase(ph) {
+      clearInterval(pomoTimer);
+      pomoTimer = null;
+      pomoPhase = ph;
+      pomoSec = (ph === "REST" ? pomoRestM : pomoStudyM) * 60;
+      refreshPomoUI();
+    }
+
+    function togglePomoRun() {
+      if (pomoTimer) {
+        clearInterval(pomoTimer);
+        pomoTimer = null;
+      } else {
+        pomoTimer = setInterval(() => {
+          if (pomoSec > 0) {
+            pomoSec--;
+            refreshPomoUI();
+          } else {
+            clearInterval(pomoTimer);
+            pomoTimer = null;
+            if (pomoPhase === "STUDY") {
+              state.todayStudiedMinutes += pomoStudyM;
+              saveState(true);
+              refreshRibbonAndHeader();
+              if (state.todayStudiedMinutes >= state.dailyMinutes) {
+                showToast(`🎉 ¡Has alcanzado tu límite diario de ${state.dailyMinutes} min, Nuria! Descansa por hoy.`);
+              } else {
+                showToast(`✅ Bloque de ${pomoStudyM} min completado. Tómate ${pomoRestM} min de descanso.`);
+              }
+              switchPomoPhase("REST");
+            } else {
+              showToast("☕ Descanso finalizado. ¡Seguimos!");
+              switchPomoPhase("STUDY");
+            }
+          }
+        }, 1000);
+      }
+      refreshPomoUI();
+    }
+
+    function resetPomoClock() {
+      switchPomoPhase(pomoPhase);
+    }
+
+    function refreshPomoUI() {
+      const m = String(Math.floor(pomoSec / 60)).padStart(2, "0");
+      const s = String(pomoSec % 60).padStart(2, "0");
+      const str = `${m}:${s}`;
+
+      document.getElementById("pm-clock").textContent = str;
+      document.getElementById("pm-start-btn").textContent = pomoTimer ? "⏸ Pausar" : "▶ Iniciar";
+      document.getElementById("pm-phase-lbl").textContent =
+        pomoPhase === "STUDY" ? `Bloque de Estudio (${pomoStudyM} min)` : `Descanso (${pomoRestM} min)`;
+      document.getElementById("pm-today-lbl").textContent = `Hoy: ${state.todayStudiedMinutes} / ${state.dailyMinutes} min`;
+
+      document.getElementById("pm-25").className = pomoPhase === "STUDY" && pomoStudyM === 25
+        ? "px-2.5 py-1 rounded-lg text-xs font-bold bg-fgvred text-white"
+        : "px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 text-white";
+      document.getElementById("pm-15").className = pomoPhase === "STUDY" && pomoStudyM === 15
+        ? "px-2.5 py-1 rounded-lg text-xs font-bold bg-fgvred text-white"
+        : "px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 text-white";
+      document.getElementById("pm-rest").className = pomoPhase === "REST"
+        ? "px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-600 text-white"
+        : "px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700 text-white";
+
+      if (pipWin && !pipWin.closed) {
+        const c = pipWin.document.getElementById("pip-c");
+        const b = pipWin.document.getElementById("pip-b");
+        const t = pipWin.document.getElementById("pip-t");
+        if (c) c.textContent = str;
+        if (b) b.textContent = pomoTimer ? "⏸ Pausar" : "▶ Iniciar";
+        if (t) t.textContent = `${pomoPhase === "STUDY" ? "Estudio" : "Descanso"} · Hoy ${state.todayStudiedMinutes}/${state.dailyMinutes}m`;
+      }
+    }
+
+    async function launchFloatingPomodoro() {
+      const widget = document.getElementById("pomo-widget");
+      widget.classList.remove("hidden");
+      pomoMinimized = false;
+      document.getElementById("pomo-body").style.display = "flex";
+      refreshPomoUI();
+
+      if ("documentPictureInPicture" in window) {
+        try {
+          if (pipWin && !pipWin.closed) {
+            pipWin.focus();
+            return;
+          }
+          const win = await window.documentPictureInPicture.requestWindow({ width: 300, height: 205 });
+          pipWin = win;
+          win.document.body.style.cssText =
+            "margin:0; font-family:system-ui,sans-serif; background:#091B2C; color:#FFF; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; text-align:center; padding:12px; box-sizing:border-box;";
+          win.document.body.innerHTML = `
+            <div id="pip-t" style="font-size:12px; font-weight:700; color:#99F6E4; margin-bottom:4px;"></div>
+            <div id="pip-c" style="font-size:44px; font-weight:800; font-variant-numeric:tabular-nums; margin-bottom:10px;">25:00</div>
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <button id="pip-25" style="padding:4px 8px; border-radius:6px; border:none; background:#D32F2F; color:#FFF; font-weight:700; cursor:pointer;">25/5m</button>
+              <button id="pip-15" style="padding:4px 8px; border-radius:6px; border:none; background:#4F46E5; color:#FFF; font-weight:700; cursor:pointer;">15/3m</button>
+              <button id="pip-rs" style="padding:4px 8px; border-radius:6px; border:none; background:#334155; color:#FFF; font-weight:700; cursor:pointer;">☕</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button id="pip-b" style="padding:7px 16px; border-radius:8px; border:none; background:#0D9488; color:#FFF; font-weight:800; cursor:pointer;">▶ Iniciar</button>
+              <button id="pip-r" style="padding:7px 12px; border-radius:8px; border:none; background:#334155; color:#FFF; font-weight:700; cursor:pointer;">↺</button>
+            </div>
+          `;
+          win.document.getElementById("pip-25").onclick = () => setPomoPreset(25, 5);
+          win.document.getElementById("pip-15").onclick = () => setPomoPreset(15, 3);
+          win.document.getElementById("pip-rs").onclick = () => switchPomoPhase("REST");
+          win.document.getElementById("pip-b").onclick = () => togglePomoRun();
+          win.document.getElementById("pip-r").onclick = () => resetPomoClock();
+          refreshPomoUI();
+        } catch (e) {}
+      }
+    }
+
+    function toggleMinimizePomo() {
+      pomoMinimized = !pomoMinimized;
+      document.getElementById("pomo-body").style.display = pomoMinimized ? "none" : "flex";
+    }
+
+    function closeFloatingPomodoro() {
+      document.getElementById("pomo-widget").classList.add("hidden");
+    }
+
+    (function enablePomoDrag() {
+      const box = document.getElementById("pomo-widget");
+      const bar = document.getElementById("pomo-drag");
+      let drag = false, sx = 0, sy = 0, ol = 0, ot = 0;
+
+      const start = (x, y) => {
+        drag = true;
+        const r = box.getBoundingClientRect();
+        box.style.right = "auto";
+        box.style.bottom = "auto";
+        box.style.left = r.left + "px";
+        box.style.top = r.top + "px";
+        sx = x; sy = y; ol = r.left; ot = r.top;
+      };
+      const move = (x, y) => {
+        if (!drag) return;
+        box.style.left = Math.max(8, Math.min(window.innerWidth - box.offsetWidth - 8, ol + (x - sx))) + "px";
+        box.style.top = Math.max(8, Math.min(window.innerHeight - box.offsetHeight - 8, ot + (y - sy))) + "px";
+      };
+
+      bar.addEventListener("mousedown", e => start(e.clientX, e.clientY));
+      window.addEventListener("mousemove", e => move(e.clientX, e.clientY));
+      window.addEventListener("mouseup", () => { drag = false; });
+
+      bar.addEventListener("touchstart", e => { if (e.touches[0]) start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      window.addEventListener("touchmove", e => { if (drag && e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      window.addEventListener("touchend", () => { drag = false; });
+    })();
+
+    // =========================================================================
+    // 14. NAVEGACIÓN, CONFIRMACIÓN E INICIALIZACIÓN
+    // =========================================================================
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState(false);
+
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      const panel = document.getElementById("panel-" + tab);
+      if (panel) panel.classList.remove("hidden");
+
+      ["plan", "estudio", "temario", "tests", "meritos"].forEach(t => {
+        const d = document.getElementById("dtab-" + t);
+        const m = document.getElementById("mtab-" + t);
+        if (d) {
+          d.className = t === tab
+            ? "px-3.5 py-2 rounded-xl text-sm font-bold bg-fgvred text-white shadow-sm transition"
+            : "px-3.5 py-2 rounded-xl text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition";
+        }
+        if (m) {
+          m.className = t === tab
+            ? "py-2 flex flex-col items-center gap-0.5 text-[11px] font-extrabold text-fgvred"
+            : "py-2 flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-500";
+        }
+      });
+
+      if (tab === "meritos") recalcMerits();
+    }
+
+    function recalculateAll() {
+      refreshRibbonAndHeader();
+      renderWeeklyPlan();
+      renderStudyPanel();
+      renderTestsPanel();
+      recalcMerits();
+    }
+
+    let confirmCb = null;
+
+    function openConfirmModal(title, text, fn) {
+      document.getElementById("cm-title").textContent = title;
+      document.getElementById("cm-text").textContent = text;
+      confirmCb = fn;
+      const m = document.getElementById("confirm-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeConfirmModal() {
+      const m = document.getElementById("confirm-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+      confirmCb = null;
+    }
+
+    document.getElementById("cm-yes").addEventListener("click", () => {
+      if (confirmCb) confirmCb();
+      closeConfirmModal();
+    });
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const configuredFromLink = initCloudCredsFromStorageOrUrl();
+      loadLocalState();
+      renderTemarioTab();
+      recalculateAll();
+      switchTab(state.activeTab || "plan");
+
+      if (cloudCreds.binId && cloudCreds.apiKey) {
+        await pullFromCloud(!configuredFromLink);
+      }
+
+      if (!state.initialized) {
+        openWizardModal();
+      }
+    });
+  </script>
+</body>
+</html>
